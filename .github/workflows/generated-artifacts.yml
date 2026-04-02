@@ -37,7 +37,7 @@ jobs:
         run: sha256sum generated/plans/* > generated/plans/SHA256SUMS.txt
 
       - name: Upload generated table manifest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: generated-plans-manifest
           path: generated/plans/SHA256SUMS.txt
