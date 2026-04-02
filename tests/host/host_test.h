@@ -4,24 +4,23 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define TEST_ASSERT(expr)                                                             \
-    do {                                                                              \
-        if (!(expr)) {                                                                \
-            fprintf(stderr, "%s:%d: assertion failed: %s\n", __FILE__, __LINE__,     \
-                    #expr);                                                           \
-            exit(1);                                                                  \
-        }                                                                             \
+#define TEST_ASSERT(expr)                                                                          \
+    do {                                                                                           \
+        if (!(expr)) {                                                                             \
+            fprintf(stderr, "%s:%d: assertion failed: %s\n", __FILE__, __LINE__, #expr);           \
+            exit(1);                                                                               \
+        }                                                                                          \
     } while (0)
 
-#define TEST_ASSERT_EQ(expected, actual)                                              \
-    do {                                                                              \
-        long long _expected = (long long)(expected);                                  \
-        long long _actual = (long long)(actual);                                      \
-        if (_expected != _actual) {                                                   \
-            fprintf(stderr, "%s:%d: expected %lld, got %lld\n", __FILE__, __LINE__,  \
-                    _expected, _actual);                                              \
-            exit(1);                                                                  \
-        }                                                                             \
+#define TEST_ASSERT_EQ(expected, actual)                                                           \
+    do {                                                                                           \
+        long long _expected = (long long)(expected);                                               \
+        long long _actual = (long long)(actual);                                                   \
+        if (_expected != _actual) {                                                                \
+            fprintf(stderr, "%s:%d: expected %lld, got %lld\n", __FILE__, __LINE__, _expected,     \
+                    _actual);                                                                      \
+            exit(1);                                                                               \
+        }                                                                                          \
     } while (0)
 
 void test_layout_candidate_filtering(void);
