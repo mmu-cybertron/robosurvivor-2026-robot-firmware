@@ -2,8 +2,8 @@
 #include "host_test.h"
 
 void test_plan_executor_decodes_steps(void) {
-    const uint8_t payload[] = {2u, (uint8_t)APP_PLAN_OP_ROUTE, 4u, 7u,
-                               (uint8_t)APP_PLAN_OP_MANIPULATE, 9u, 1u};
+    const uint8_t payload[] = {
+        2u, (uint8_t)APP_PLAN_OP_ROUTE, 4u, 7u, (uint8_t)APP_PLAN_OP_MANIPULATE, 9u, 1u};
     app_plan_t plan = {0};
 
     TEST_ASSERT(app_plan_executor_decode(payload, sizeof(payload), &plan));
