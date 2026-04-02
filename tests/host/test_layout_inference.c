@@ -14,8 +14,7 @@ void test_layout_candidate_filtering(void) {
     };
     app_layout_candidate_t filtered[4] = {0};
 
-    const size_t count =
-        app_layout_filter_candidates(candidates, 4u, &observation, filtered, 4u);
+    const size_t count = app_layout_filter_candidates(candidates, 4u, &observation, filtered, 4u);
 
     TEST_ASSERT_EQ(3, count);
     TEST_ASSERT_EQ(1, filtered[0].layout_id);
