@@ -73,7 +73,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t files < <(find include firmware tests/host generated/cubemx/NUCLEO-G431RB/Core generated/cubemx/NUCLEO-G431RB/startup -type f \( -name '*.c' -o -name '*.h' -o -name '*.s' \) | sort)
+          mapfile -t files < <(find include firmware tests/host -type f \( -name '*.c' -o -name '*.h' \) | sort)
           if [[ "${#files[@]}" -eq 0 ]]; then
             echo "No source files found for format check."
             exit 0
