@@ -1,12 +1,16 @@
 #include "app_plan_executor.h"
 #include "host_test.h"
 
-void test_plan_executor_decodes_steps(void) {
-    const uint8_t payload[] = {
-        2u,
-        (uint8_t)APP_PLAN_OP_ROUTE, 4u, 7u,
-        (uint8_t)APP_PLAN_OP_MANIPULATE, 9u, 1u,
-    };
+void
+test_plan_executor_decodes_steps(void)
+{
+    const uint8_t payload[] = {2u,
+                               (uint8_t)APP_PLAN_OP_ROUTE,
+                               4u,
+                               7u,
+                               (uint8_t)APP_PLAN_OP_MANIPULATE,
+                               9u,
+                               1u};
     app_plan_t plan = {0};
 
     TEST_ASSERT(app_plan_executor_decode(payload, sizeof(payload), &plan));
@@ -19,11 +23,10 @@ void test_plan_executor_decodes_steps(void) {
     TEST_ASSERT_EQ(1, plan.steps[1].arg1);
 }
 
-void test_plan_executor_rejects_invalid_opcode(void) {
-    const uint8_t payload[] = {
-        1u,
-        0xFFu, 1u, 2u,
-    };
+void
+test_plan_executor_rejects_invalid_opcode(void)
+{
+    const uint8_t payload[] = {1u, 0xFFu, 1u, 2u};
     app_plan_t plan = {0};
 
     TEST_ASSERT(!app_plan_executor_decode(payload, sizeof(payload), &plan));

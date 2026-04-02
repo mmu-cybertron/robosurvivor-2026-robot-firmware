@@ -16,10 +16,9 @@ typedef struct {
     uint8_t markers_mask;
 } app_layout_observation_t;
 
-size_t app_layout_filter_candidates(const app_layout_candidate_t *input,
-                                    size_t input_count,
-                                    const app_layout_observation_t *observation,
-                                    app_layout_candidate_t *output,
-                                    size_t output_capacity);
+size_t
+app_layout_filter_candidates(const app_layout_candidate_t *input, size_t input_count,
+                             const app_layout_observation_t *observation,
+                             app_layout_candidate_t *output, size_t output_capacity);
 
 #endif

@@ -1,7 +1,9 @@
 #include "app_layout_inference.h"
 #include "host_test.h"
 
-void test_layout_candidate_filtering(void) {
+void
+test_layout_candidate_filtering(void)
+{
     const app_layout_candidate_t candidates[] = {
         {.layout_id = 1u, .required_markers_mask = 0x01u, .requires_clear_zone = true},
         {.layout_id = 2u, .required_markers_mask = 0x03u, .requires_clear_zone = false},
@@ -14,8 +16,8 @@ void test_layout_candidate_filtering(void) {
     };
     app_layout_candidate_t filtered[4] = {0};
 
-    const size_t count =
-        app_layout_filter_candidates(candidates, 4u, &observation, filtered, 4u);
+    const size_t count = app_layout_filter_candidates(candidates, 4u, &observation,
+                                                      filtered, 4u);
 
     TEST_ASSERT_EQ(3, count);
     TEST_ASSERT_EQ(1, filtered[0].layout_id);
