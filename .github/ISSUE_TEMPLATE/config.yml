@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Repository README
+    url: https://github.com/mmu-cybertron/robosurvivor-2026-robot-firmware
+    about: Review the project README before filing a new issue.

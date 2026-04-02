@@ -53,3 +53,27 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Project outputs
+/build/
+/dist/
+/node_modules/
+/compile_commands.json
+/coverage/
+
+# CMake and test metadata
+CMakeCache.txt
+CMakeFiles/
+CTestTestfile.cmake
+Testing/
+cmake_install.cmake
+Makefile
+install_manifest.txt
+
+# Firmware artifacts
+*.bin
+
+# macOS/editor noise
+.DS_Store
+*.swp
+*.swo

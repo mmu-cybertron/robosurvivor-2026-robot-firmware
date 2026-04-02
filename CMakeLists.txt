@@ -1,0 +1,120 @@
+cmake_minimum_required(VERSION 3.27)
+
+project(
+  robosurvivor_2026_robot_firmware
+  VERSION 0.1.0
+  LANGUAGES C ASM
+)
+
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+option(ROBOSURVIVOR_ENABLE_WARNINGS_AS_ERRORS "Treat warnings as errors for handwritten code." ON)
+option(ROBOSURVIVOR_ENABLE_FIRMWARE_TARGET "Build the STM32 firmware image target." ON)
+option(ROBOSURVIVOR_ENABLE_HOST_TESTS "Build host-side tests." ON)
+
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+include(CompilerWarnings)
+
+set(ROBOSURVIVOR_APP_INCLUDE_DIRS
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/generated/plans"
+)
+
+file(GLOB_RECURSE ROBOSURVIVOR_APP_SOURCES CONFIGURE_DEPENDS
+     "${CMAKE_CURRENT_SOURCE_DIR}/firmware/*.c")
+
+if(ROBOSURVIVOR_APP_SOURCES)
+  add_library(robosurvivor_app STATIC ${ROBOSURVIVOR_APP_SOURCES})
+  robosurvivor_apply_warnings(robosurvivor_app)
+else()
+  add_library(robosurvivor_app INTERFACE)
+endif()
+target_include_directories(robosurvivor_app
+  PUBLIC
+    ${ROBOSURVIVOR_APP_INCLUDE_DIRS}
+)
+
+file(GLOB ROBOSURVIVOR_GENERATED_PLAN_SOURCES CONFIGURE_DEPENDS
+     "${CMAKE_CURRENT_SOURCE_DIR}/generated/plans/*.c")
+
+add_library(robosurvivor_generated_plans STATIC ${ROBOSURVIVOR_GENERATED_PLAN_SOURCES})
+target_include_directories(robosurvivor_generated_plans
+  PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/generated/plans"
+)
+target_compile_definitions(
+  robosurvivor_generated_plans
+  PRIVATE
+    PICK_LOCK=ACT_PICK_LOCK
+    DROP_LOCK=ACT_DROP_LOCK
+    PICK_RESOURCE=ACT_PICK_RESOURCE
+    DROP_RESOURCE=ACT_DROP_RESOURCE
+    RETURN_START=ACT_RETURN_START
+)
+
+if(ROBOSURVIVOR_ENABLE_FIRMWARE_TARGET AND CMAKE_CROSSCOMPILING)
+  set(BOARD_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/generated/cubemx/NUCLEO-G431RB")
+  add_executable(
+    robosurvivor_firmware.elf
+    "${BOARD_ROOT}/Core/Src/main.c"
+    "${BOARD_ROOT}/Core/Src/system_stm32g4xx.c"
+    "${BOARD_ROOT}/startup/startup_stm32g431xx.s"
+  )
+  target_include_directories(robosurvivor_firmware.elf
+    PRIVATE
+      "${BOARD_ROOT}/Core/Inc"
+      "${CMAKE_CURRENT_SOURCE_DIR}/include"
+      "${CMAKE_CURRENT_SOURCE_DIR}/generated/plans"
+  )
+  target_link_libraries(
+    robosurvivor_firmware.elf
+    PRIVATE
+      robosurvivor_app
+      robosurvivor_generated_plans
+  )
+  target_link_options(
+    robosurvivor_firmware.elf
+    PRIVATE
+      "-T${BOARD_ROOT}/STM32G431RBTX_FLASH.ld"
+      "-Wl,-Map=${CMAKE_BINARY_DIR}/robosurvivor_firmware.map"
+      "-specs=nano.specs"
+      "-specs=nosys.specs"
+      "-Wl,--gc-sections"
+  )
+
+  find_program(CMAKE_OBJCOPY arm-none-eabi-objcopy REQUIRED)
+
+  add_custom_command(
+    TARGET robosurvivor_firmware.elf
+    POST_BUILD
+    COMMAND ${CMAKE_OBJCOPY} -O ihex $<TARGET_FILE:robosurvivor_firmware.elf> "${CMAKE_BINARY_DIR}/robosurvivor_firmware.hex"
+    COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:robosurvivor_firmware.elf> "${CMAKE_BINARY_DIR}/robosurvivor_firmware.bin"
+    VERBATIM
+  )
+endif()
+
+if(ROBOSURVIVOR_ENABLE_HOST_TESTS AND NOT CMAKE_CROSSCOMPILING)
+  enable_testing()
+  file(GLOB_RECURSE ROBOSURVIVOR_HOST_TEST_SOURCES CONFIGURE_DEPENDS
+       "${CMAKE_CURRENT_SOURCE_DIR}/tests/host/*.c")
+  if(ROBOSURVIVOR_HOST_TEST_SOURCES)
+    add_executable(robosurvivor_host_tests ${ROBOSURVIVOR_HOST_TEST_SOURCES})
+    target_include_directories(robosurvivor_host_tests
+      PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/firmware"
+        "${CMAKE_CURRENT_SOURCE_DIR}/include"
+        "${CMAKE_CURRENT_SOURCE_DIR}/generated/plans"
+    )
+    target_link_libraries(
+      robosurvivor_host_tests
+      PRIVATE
+        robosurvivor_app
+        robosurvivor_generated_plans
+    )
+    robosurvivor_apply_warnings(robosurvivor_host_tests)
+    add_test(NAME robosurvivor_host_tests COMMAND robosurvivor_host_tests)
+  endif()
+endif()

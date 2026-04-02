@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release"
+        required: true
+        type: string
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publish release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+
+      - name: Resolve release tag
+        id: tag
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            if [[ -z "${{ inputs.tag }}" ]]; then
+              echo "workflow_dispatch requires a release tag." >&2
+              exit 1
+            fi
+            echo "tag_name=${{ inputs.tag }}" >> "${GITHUB_OUTPUT}"
+          else
+            echo "tag_name=${GITHUB_REF_NAME}" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake gcc-arm-none-eabi python3
+
+      - name: Configure firmware build
+        run: cmake --preset firmware-release
+
+      - name: Build firmware
+        run: cmake --build --preset firmware-release
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag_name }}
+          generate_release_notes: true
+          files: |
+            build/firmware-release/robosurvivor_firmware.elf
+            build/firmware-release/robosurvivor_firmware.bin
+            build/firmware-release/robosurvivor_firmware.hex
+            build/firmware-release/robosurvivor_firmware.map

@@ -1,0 +1,22 @@
+{
+  "name": "robosurvivor-2026-robot-firmware",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Repository automation and policy scaffolding for the RoboSurvivor 2026 robot firmware project.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "prepare": "husky install .husky",
+    "commitlint": "commitlint --edit .git/COMMIT_EDITMSG",
+    "commitlint:range": "npm run lint:commits",
+    "lint:commits": "node -e \"const {execFileSync}=require('child_process'); const to=process.env.COMMITLINT_TO || 'HEAD'; let from=process.env.COMMITLINT_FROM; if (!from) { try { from=execFileSync('git',['rev-parse', to + '^'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim(); } catch (error) { console.log('No parent commit range available; skipping commitlint.'); process.exit(0); } } const bin=process.platform === 'win32' ? 'npx.cmd' : 'npx'; execFileSync(bin,['--no-install','commitlint','--from',from,'--to',to,'--verbose'],{stdio:'inherit'});\"",
+    "validate:generated": "python3 tools/validate_stm32_tables.py --tables-dir generated/plans",
+    "validate:policy": "npm run lint:commits && npm run validate:generated"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.0.0",
+    "@commitlint/config-conventional": "^19.0.0",
+    "husky": "^9.0.0"
+  }
+}

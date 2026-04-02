@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  commitlint:
+    name: Commit Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Lint commit messages
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
+            export COMMITLINT_FROM="${{ github.event.pull_request.base.sha }}"
+            export COMMITLINT_TO="${{ github.event.pull_request.head.sha }}"
+          else
+            if [[ "${{ github.event.before }}" =~ ^0+$ ]]; then
+              unset COMMITLINT_FROM
+            else
+              export COMMITLINT_FROM="${{ github.event.before }}"
+            fi
+            export COMMITLINT_TO="${{ github.sha }}"
+          fi
+
+          npm run lint:commits
+
+  build-and-test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake gcc-arm-none-eabi cppcheck clang-format python3
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install policy dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Check formatting
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find include firmware tests/host generated/cubemx/NUCLEO-G431RB/Core generated/cubemx/NUCLEO-G431RB/startup -type f \( -name '*.c' -o -name '*.h' -o -name '*.s' \) | sort)
+          if [[ "${#files[@]}" -eq 0 ]]; then
+            echo "No source files found for format check."
+            exit 0
+          fi
+          clang-format --dry-run --Werror "${files[@]}"
+
+      - name: Validate generated tables
+        run: npm run validate:generated
+
+      - name: Run cppcheck
+        run: |
+          cppcheck --quiet --error-exitcode=1 --std=c17 \
+            --enable=warning,style,performance,portability \
+            --inline-suppr \
+            -I include \
+            firmware include tests/host
+
+      - name: Configure host build
+        run: cmake --preset debug
+
+      - name: Build host tests
+        run: cmake --build --preset debug
+
+      - name: Run host tests
+        run: ctest --preset debug
+
+      - name: Configure firmware build
+        run: cmake --preset firmware-debug
+
+      - name: Build firmware
+        run: cmake --build --preset firmware-debug
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-debug
+          path: |
+            build/firmware-debug/robosurvivor_firmware.elf
+            build/firmware-debug/robosurvivor_firmware.bin
+            build/firmware-debug/robosurvivor_firmware.hex
+            build/firmware-debug/robosurvivor_firmware.map

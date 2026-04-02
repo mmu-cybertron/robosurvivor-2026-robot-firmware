@@ -1,0 +1,43 @@
+name: Generated Artifacts
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: generated-artifacts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate generated artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate STM32 planning tables
+        run: python3 tools/validate_stm32_tables.py --tables-dir generated/plans
+
+      - name: Ensure generated STM32 files are tracked
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t generated_files < <(find generated/plans -type f | sort)
+          for file in "${generated_files[@]}"; do
+            git ls-files --error-unmatch "$file" >/dev/null
+          done
+
+      - name: Capture artifact checksum
+        run: sha256sum generated/plans/* > generated/plans/SHA256SUMS.txt
+
+      - name: Upload generated table manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-plans-manifest
+          path: generated/plans/SHA256SUMS.txt

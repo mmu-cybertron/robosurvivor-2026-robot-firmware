@@ -1,0 +1,83 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 27,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "debug",
+      "displayName": "Host Debug",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ROBOSURVIVOR_ENABLE_HOST_TESTS": "ON",
+        "ROBOSURVIVOR_ENABLE_FIRMWARE_TARGET": "OFF"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Host Release",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ROBOSURVIVOR_ENABLE_HOST_TESTS": "OFF",
+        "ROBOSURVIVOR_ENABLE_FIRMWARE_TARGET": "OFF"
+      }
+    },
+    {
+      "name": "firmware-debug",
+      "displayName": "Firmware Debug",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/firmware-debug",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/arm-none-eabi-gcc.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ROBOSURVIVOR_ENABLE_HOST_TESTS": "OFF",
+        "ROBOSURVIVOR_ENABLE_FIRMWARE_TARGET": "ON"
+      }
+    },
+    {
+      "name": "firmware-release",
+      "displayName": "Firmware Release",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/firmware-release",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/arm-none-eabi-gcc.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ROBOSURVIVOR_ENABLE_HOST_TESTS": "OFF",
+        "ROBOSURVIVOR_ENABLE_FIRMWARE_TARGET": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug"
+    },
+    {
+      "name": "release",
+      "configurePreset": "release"
+    },
+    {
+      "name": "firmware-debug",
+      "configurePreset": "firmware-debug"
+    },
+    {
+      "name": "firmware-release",
+      "configurePreset": "firmware-release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}
