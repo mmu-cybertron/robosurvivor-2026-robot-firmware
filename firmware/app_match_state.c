@@ -69,7 +69,7 @@ bool app_match_state_apply_success(app_match_state_t *state, const app_plan_acti
         if ((state->held_locks_mask & (uint8_t)(1u << action->branch_id)) == 0u) {
             return false;
         }
-        state->held_locks_mask &= (uint8_t)~(1u << action->branch_id);
+        state->held_locks_mask &= (uint8_t) ~(1u << action->branch_id);
         state->locks_cleared_mask |= (uint8_t)(1u << action->branch_id);
         break;
     case ACT_PICK_RESOURCE: {
