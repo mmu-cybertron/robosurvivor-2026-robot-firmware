@@ -4,11 +4,16 @@
 
 int main(void) {
     test_layout_candidate_filtering();
-    test_plan_executor_decodes_steps();
-    test_plan_executor_rejects_invalid_opcode();
-    test_route_wrapper_validation();
+    test_plan_executor_selects_plan_mode_and_layout();
+    test_plan_executor_resolves_targets_and_step_progression();
+    test_route_lookup_and_nearest_black_zone();
     test_fallback_transitions();
-    test_match_state_transitions();
+    test_match_state_applies_lock_and_resource_rules();
+    test_dual_mode_flow_progresses_after_success();
+    test_match_runner_reports_first_step_for_each_mode();
+    test_match_runner_advances_and_stops_on_failure();
+    test_match_runner_can_complete_full_plan_in_auto_loop();
+    test_debug_cli_parsing_and_formatting();
 
     puts("host firmware tests passed");
     return 0;

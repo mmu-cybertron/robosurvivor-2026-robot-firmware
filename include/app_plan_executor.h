@@ -2,29 +2,24 @@
 #define APP_PLAN_EXECUTOR_H
 
 #include <stdbool.h>
-#include <stddef.h>
 #include <stdint.h>
 
+#include "generated_plan_table.h"
+#include "generated_plan_table_bus_route.h"
+
 typedef enum {
-    APP_PLAN_OP_INVALID = 0,
-    APP_PLAN_OP_ROUTE = 1,
-    APP_PLAN_OP_MANIPULATE = 2,
-    APP_PLAN_OP_WAIT = 3,
-} app_plan_opcode_t;
+    APP_PLAN_MODE_OMNISCIENT = 0,
+    APP_PLAN_MODE_BUS_ROUTE = 1,
+} app_plan_mode_t;
 
 typedef struct {
-    app_plan_opcode_t opcode;
-    uint8_t arg0;
-    uint8_t arg1;
-} app_plan_step_t;
+    action_type_t type;
+    uint8_t branch_id;
+    uint8_t color_id;
+    uint8_t slot_index;
+} app_plan_action_t;
 
-#define APP_PLAN_MAX_STEPS 8u
-
-typedef struct {
-    app_plan_step_t steps[APP_PLAN_MAX_STEPS];
-    size_t step_count;
-} app_plan_t;
-
-bool app_plan_executor_decode(const uint8_t *payload, size_t payload_len, app_plan_t *plan);
+bool app_plan_executor_get_action(app_plan_mode_t mode, uint16_t layout_id, uint8_t step_index,
+                                  app_plan_action_t *action);
 
 #endif

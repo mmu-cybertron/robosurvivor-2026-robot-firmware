@@ -1,30 +1,32 @@
 #include "app_plan_executor.h"
+#include "app_route.h"
 #include "host_test.h"
 
-void test_plan_executor_decodes_steps(void) {
-    const uint8_t payload[] = {
-        2u, (uint8_t)APP_PLAN_OP_ROUTE, 4u, 7u, (uint8_t)APP_PLAN_OP_MANIPULATE, 9u, 1u,
-    };
-    app_plan_t plan = {0};
+void test_plan_executor_selects_plan_mode_and_layout(void) {
+    app_plan_action_t omni_action = {0};
+    app_plan_action_t bus_action = {0};
 
-    TEST_ASSERT(app_plan_executor_decode(payload, sizeof(payload), &plan));
-    TEST_ASSERT_EQ(2, plan.step_count);
-    TEST_ASSERT_EQ(APP_PLAN_OP_ROUTE, plan.steps[0].opcode);
-    TEST_ASSERT_EQ(4, plan.steps[0].arg0);
-    TEST_ASSERT_EQ(7, plan.steps[0].arg1);
-    TEST_ASSERT_EQ(APP_PLAN_OP_MANIPULATE, plan.steps[1].opcode);
-    TEST_ASSERT_EQ(9, plan.steps[1].arg0);
-    TEST_ASSERT_EQ(1, plan.steps[1].arg1);
+    TEST_ASSERT(app_plan_executor_get_action(APP_PLAN_MODE_OMNISCIENT, 0u, 0u, &omni_action));
+    TEST_ASSERT(app_plan_executor_get_action(APP_PLAN_MODE_BUS_ROUTE, 0u, 0u, &bus_action));
+
+    TEST_ASSERT_EQ(ACT_PICK_LOCK, omni_action.type);
+    TEST_ASSERT_EQ(BRANCH_RED, omni_action.branch_id);
+    TEST_ASSERT_EQ(ACT_PICK_LOCK, bus_action.type);
+    TEST_ASSERT_EQ(BRANCH_YELLOW, bus_action.branch_id);
 }
 
-void test_plan_executor_rejects_invalid_opcode(void) {
-    const uint8_t payload[] = {
-        1u,
-        0xFFu,
-        1u,
-        2u,
-    };
-    app_plan_t plan = {0};
+void test_plan_executor_resolves_targets_and_step_progression(void) {
+    app_plan_action_t first_action = {0};
+    app_plan_action_t second_action = {0};
+    node_id_t first_target = NODE_ID_T_COUNT;
+    node_id_t second_target = NODE_ID_T_COUNT;
 
-    TEST_ASSERT(!app_plan_executor_decode(payload, sizeof(payload), &plan));
+    TEST_ASSERT(app_plan_executor_get_action(APP_PLAN_MODE_OMNISCIENT, 0u, 0u, &first_action));
+    TEST_ASSERT(app_plan_executor_get_action(APP_PLAN_MODE_OMNISCIENT, 0u, 1u, &second_action));
+
+    TEST_ASSERT(app_route_target_node_for_action(&first_action, NODE_START, &first_target));
+    TEST_ASSERT(app_route_target_node_for_action(&second_action, first_target, &second_target));
+
+    TEST_ASSERT_EQ(NODE_LOCK_RED, first_target);
+    TEST_ASSERT_EQ(NODE_LOCK_YELLOW, second_target);
 }

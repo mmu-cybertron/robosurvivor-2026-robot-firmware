@@ -1,0 +1,149 @@
+#include <stdio.h>
+#include <string.h>
+
+#include "app_debug_cli.h"
+#include "app_debug_format.h"
+#include "app_match.h"
+
+static int prompt_line(const char *label, char *buffer, size_t buffer_size) {
+    if (label == NULL || buffer == NULL || buffer_size == 0u) {
+        return 0;
+    }
+
+    printf("%s", label);
+    fflush(stdout);
+    if (fgets(buffer, (int)buffer_size, stdin) == NULL) {
+        return 0;
+    }
+    return 1;
+}
+
+static void print_step(const app_match_t *match, const app_match_step_view_t *step_view) {
+    char action_buffer[128] = {0};
+    char route_buffer[256] = {0};
+    char state_buffer[256] = {0};
+
+    (void)app_debug_format_action(&step_view->action, action_buffer, sizeof(action_buffer));
+    (void)app_debug_format_state(&match->state, state_buffer, sizeof(state_buffer));
+
+    printf("\nStep %u\n", (unsigned)match->state.plan_step_index);
+    printf("Mode: %s  Layout: %u\n", app_debug_format_mode_name(match->config.plan_mode),
+           (unsigned)match->config.layout_id);
+    printf("Action: %s\n", action_buffer);
+    printf("Target: %s\n", app_debug_format_node_name(step_view->target_node));
+    if (step_view->has_route &&
+        app_debug_format_route_steps(&step_view->route, route_buffer, sizeof(route_buffer))) {
+        printf("Route: %s\n", route_buffer);
+    } else {
+        printf("Route: <none>\n");
+    }
+    printf("State: %s\n", state_buffer);
+}
+
+static int run_auto_trace(app_match_t *match) {
+    app_match_step_view_t step_view = {0};
+    char trace_buffer[512] = {0};
+    char summary_buffer[256] = {0};
+
+    while (app_match_get_current_step(match, &step_view)) {
+        if (!app_debug_format_trace_line(match->state.plan_step_index, &step_view.action,
+                                         step_view.target_node, &match->state, trace_buffer,
+                                         sizeof(trace_buffer))) {
+            puts("Could not format trace line.");
+            return 1;
+        }
+        puts(trace_buffer);
+        if (!app_match_apply_step_success(match)) {
+            if (app_debug_format_final_summary(&match->state, summary_buffer, sizeof(summary_buffer))) {
+                printf("Auto-run failed. %s\n", summary_buffer);
+            }
+            return 1;
+        }
+    }
+
+    if (app_debug_format_final_summary(&match->state, summary_buffer, sizeof(summary_buffer))) {
+        puts(summary_buffer);
+    }
+    return match->run_state == APP_MATCH_RUN_COMPLETED ? 0 : 1;
+}
+
+int main(void) {
+    app_match_t match = {0};
+    app_match_step_view_t step_view = {0};
+    app_match_config_t config = {0};
+    app_debug_run_mode_t run_mode = APP_DEBUG_RUN_MODE_STEP;
+    char input[64] = {0};
+
+    app_match_init(&match);
+
+    while (!app_debug_cli_parse_layout_id(input, &config.layout_id)) {
+        if (!prompt_line("Layout ID: ", input, sizeof(input))) {
+            return 1;
+        }
+        if (!app_debug_cli_parse_layout_id(input, &config.layout_id)) {
+            puts("Invalid layout id. Enter a number between 0 and 575.");
+        }
+    }
+
+    input[0] = '\0';
+    while (!app_debug_cli_parse_mode(input, &config.plan_mode)) {
+        if (!prompt_line("Mode (bus|omni): ", input, sizeof(input))) {
+            return 1;
+        }
+        if (!app_debug_cli_parse_mode(input, &config.plan_mode)) {
+            puts("Invalid mode. Enter 'bus' or 'omni'.");
+        }
+    }
+
+    for (;;) {
+        if (!prompt_line("Run mode (step|auto) [step]: ", input, sizeof(input))) {
+            return 1;
+        }
+        if (app_debug_cli_parse_run_mode(input, &run_mode)) {
+            break;
+        }
+        puts("Invalid run mode. Enter 'step' or 'auto'.");
+    }
+
+    if (!app_match_start(&match, &config)) {
+        puts("Failed to start match.");
+        return 1;
+    }
+
+    if (run_mode == APP_DEBUG_RUN_MODE_AUTO) {
+        return run_auto_trace(&match);
+    }
+
+    while (app_match_get_current_step(&match, &step_view)) {
+        print_step(&match, &step_view);
+        if (!prompt_line("Command [s=success, f=fail, q=quit]: ", input, sizeof(input))) {
+            return 1;
+        }
+
+        if (input[0] == 's' || input[0] == 'S') {
+            if (!app_match_apply_step_success(&match)) {
+                puts("Could not apply step success.");
+                return 1;
+            }
+            continue;
+        }
+        if (input[0] == 'f' || input[0] == 'F') {
+            char state_buffer[256] = {0};
+            (void)app_match_mark_failed(&match);
+            (void)app_debug_format_state(&match.state, state_buffer, sizeof(state_buffer));
+            printf("Step failed. %s\n", state_buffer);
+            return 1;
+        }
+        if (input[0] == 'q' || input[0] == 'Q') {
+            char state_buffer[256] = {0};
+            (void)app_debug_format_state(&match.state, state_buffer, sizeof(state_buffer));
+            printf("Quit. %s\n", state_buffer);
+            return 0;
+        }
+
+        puts("Unknown command. Use s, f, or q.");
+    }
+
+    puts("\nPlan finished.");
+    return match.run_state == APP_MATCH_RUN_COMPLETED ? 0 : 1;
+}

@@ -9,6 +9,13 @@ The repo is organized around three ideas:
 - simulator-generated STM32 planning tables are imported as committed build
   inputs under [`generated/plans`](/Users/yoyojun/Documents/GitHub/robosurvivor-2026-robot-firmware/generated/plans).
 
+Current host-side workflow:
+
+- choose a `layout_id` explicitly
+- choose a plan mode: `omni` or `bus`
+- execute the matching imported plan table against the shared route table
+- inspect progress using host tests and the host debug runner
+
 ## Layout
 
 - [`include`](/Users/yoyojun/Documents/GitHub/robosurvivor-2026-robot-firmware/include): public app interfaces.
@@ -42,12 +49,45 @@ cmake --build --preset debug
 ctest --preset debug
 ```
 
+Host debug runner:
+
+```bash
+cmake --preset debug
+cmake --build --preset debug
+./build/debug/robosurvivor_host_debug_runner
+```
+
+The runner prompts for:
+
+- `layout_id`
+- mode: `bus` or `omni`
+- run mode: `step` or `auto`
+
+Runner commands in `step` mode:
+
+- `s`: apply success and advance
+- `f`: stop immediately with failure
+- `q`: print current state and quit
+
+Runner behavior in `auto` mode:
+
+- automatically applies success for each step
+- prints a compact one-line trace
+- prints a final summary at the end
+
 Import and validate planning tables:
 
 ```bash
 python3 tools/import_stm32_tables.py
 python3 tools/validate_stm32_tables.py --tables-dir generated/plans
 ```
+
+Imported plan families:
+
+- `generated_plan_table.*`: omniscient plan family
+- `generated_plan_table_bus_route.*`: bus-route plan family
+- `generated_plan_table_lifo.*`: alternate LiFo plan family
+- `generated_layouts.*` and `generated_routes.*`: shared layout and route tables
 
 Cross-compile firmware when `arm-none-eabi-gcc` is available:
 
@@ -75,5 +115,6 @@ npm run validate:generated
 - The imported simulator tables currently compile through a small compatibility
   shim at the build layer because the generated plan source emits action tokens
   without the `ACT_` prefix used by the generated header.
+- `STM32CubeMX` is not needed for the host debug runner or host tests.
 - The CubeMX area includes a committed `.ioc` file and minimal board startup
   assets so CI can build an image before full peripheral bring-up is added.
