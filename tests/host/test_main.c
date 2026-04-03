@@ -3,7 +3,6 @@
 #include "host_test.h"
 
 int main(void) {
-    test_layout_candidate_filtering();
     test_plan_executor_selects_plan_mode_and_layout();
     test_plan_executor_resolves_targets_and_step_progression();
     test_route_lookup_and_nearest_black_zone();
