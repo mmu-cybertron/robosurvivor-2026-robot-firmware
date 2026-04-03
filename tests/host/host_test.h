@@ -35,7 +35,6 @@
         }                                                                                          \
     } while (0)
 
-void test_layout_candidate_filtering(void);
 void test_plan_executor_selects_plan_mode_and_layout(void);
 void test_plan_executor_resolves_targets_and_step_progression(void);
 void test_route_lookup_and_nearest_black_zone(void);

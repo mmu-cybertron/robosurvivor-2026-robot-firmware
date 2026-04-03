@@ -17,8 +17,6 @@ Current execution flow:
 - `app_match`: top-level coordinator plus host-runner execution loop.
 - `app_match_state`: logical match state for carried locks/resources, picked
   slots, current node, and plan step progression.
-- `app_layout_inference`: older layout-inference scaffold, currently not part of
-  the selected host runner flow.
 - `app_plan_executor`: dual-mode plan selection and decoding for imported
   `omniscient` and `bus_route` tables.
 - `app_route`: target resolution and route-table access against generated node
