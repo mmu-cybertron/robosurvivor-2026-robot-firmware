@@ -40,7 +40,8 @@ void test_debug_cli_parsing_and_formatting(void) {
     TEST_ASSERT(strstr(buffer, "node=START") != NULL);
     TEST_ASSERT(strstr(buffer, "step=0") != NULL);
 
-    TEST_ASSERT(app_debug_format_trace_line(3u, &action, NODE_R_GREEN_2, &state, buffer, sizeof(buffer)));
+    TEST_ASSERT(
+        app_debug_format_trace_line(3u, &action, NODE_R_GREEN_2, &state, buffer, sizeof(buffer)));
     TEST_ASSERT(strstr(buffer, "[step 03]") != NULL);
     TEST_ASSERT(strstr(buffer, "PICK_RESOURCE GREEN slot2") != NULL);
     TEST_ASSERT(strstr(buffer, "-> R_GREEN_2 |") != NULL);

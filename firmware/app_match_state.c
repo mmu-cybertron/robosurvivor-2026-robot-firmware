@@ -92,16 +92,19 @@ bool app_match_state_apply_success(app_match_state_t *state, const app_plan_acti
         if (total_carried_items(state) >= APP_MATCH_STATE_CARRY_CAPACITY) {
             return false;
         }
-        const uint8_t color = g_layouts[state->layout_id].slots[action->branch_id][action->slot_index];
+        const uint8_t color =
+            g_layouts[state->layout_id].slots[action->branch_id][action->slot_index];
         if (color >= COLOR_ID_T_COUNT) {
             return false;
         }
         state->picked_slots_mask |= (uint8_t)(1u << slot_bit);
-        state->carried_resource_counts[color] = (uint8_t)(state->carried_resource_counts[color] + 1u);
+        state->carried_resource_counts[color] =
+            (uint8_t)(state->carried_resource_counts[color] + 1u);
         break;
     }
     case ACT_DROP_RESOURCE:
-        if (action->color_id >= COLOR_ID_T_COUNT || state->carried_resource_counts[action->color_id] == 0u) {
+        if (action->color_id >= COLOR_ID_T_COUNT ||
+            state->carried_resource_counts[action->color_id] == 0u) {
             return false;
         }
         state->carried_resource_counts[action->color_id] =

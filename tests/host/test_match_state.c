@@ -51,13 +51,15 @@ void test_dual_mode_flow_progresses_after_success(void) {
 
     TEST_ASSERT(app_match_state_init(&state, 0u));
 
-    TEST_ASSERT(app_plan_executor_get_action(APP_PLAN_MODE_BUS_ROUTE, 0u, state.plan_step_index, &action));
+    TEST_ASSERT(
+        app_plan_executor_get_action(APP_PLAN_MODE_BUS_ROUTE, 0u, state.plan_step_index, &action));
     TEST_ASSERT_EQ(BRANCH_YELLOW, action.branch_id);
     TEST_ASSERT(app_route_target_node_for_action(&action, state.current_node, &target));
     TEST_ASSERT(app_match_state_apply_success(&state, &action, target));
     TEST_ASSERT_EQ(1, state.plan_step_index);
     TEST_ASSERT_EQ(NODE_LOCK_YELLOW, state.current_node);
 
-    TEST_ASSERT(app_plan_executor_get_action(APP_PLAN_MODE_BUS_ROUTE, 0u, state.plan_step_index, &action));
+    TEST_ASSERT(
+        app_plan_executor_get_action(APP_PLAN_MODE_BUS_ROUTE, 0u, state.plan_step_index, &action));
     TEST_ASSERT_EQ(BRANCH_BLUE, action.branch_id);
 }

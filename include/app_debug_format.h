@@ -14,8 +14,10 @@ const char *app_debug_format_route_step_name(route_step_t route_step);
 bool app_debug_format_action(const app_plan_action_t *action, char *buffer, size_t buffer_size);
 bool app_debug_format_state(const app_match_state_t *state, char *buffer, size_t buffer_size);
 bool app_debug_format_route_steps(const route_entry_t *route, char *buffer, size_t buffer_size);
-bool app_debug_format_trace_line(uint8_t step_index, const app_plan_action_t *action, node_id_t target_node,
-                                 const app_match_state_t *state, char *buffer, size_t buffer_size);
-bool app_debug_format_final_summary(const app_match_state_t *state, char *buffer, size_t buffer_size);
+bool app_debug_format_trace_line(uint8_t step_index, const app_plan_action_t *action,
+                                 node_id_t target_node, const app_match_state_t *state,
+                                 char *buffer, size_t buffer_size);
+bool app_debug_format_final_summary(const app_match_state_t *state, char *buffer,
+                                    size_t buffer_size);
 
 #endif
