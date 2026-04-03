@@ -70,7 +70,8 @@ class Stm32ToolingTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertTrue((destination / "generated_layouts.h").exists())
             self.assertTrue((destination / "generated_plan_table.c").exists())
-            self.assertIn("copied 8 files", result.stdout.lower())
+            self.assertTrue((destination / "generated_plan_table_bus_route.c").exists())
+            self.assertIn("copied 10 files", result.stdout.lower())
 
 
 if __name__ == "__main__":

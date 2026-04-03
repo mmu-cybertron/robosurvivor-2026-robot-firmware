@@ -1,38 +1,55 @@
+#include <stddef.h>
+
 #include "app_plan_executor.h"
 
-static bool is_valid_opcode(uint8_t opcode_value) {
-    return opcode_value == (uint8_t)APP_PLAN_OP_ROUTE ||
-           opcode_value == (uint8_t)APP_PLAN_OP_MANIPULATE ||
-           opcode_value == (uint8_t)APP_PLAN_OP_WAIT;
+static const plan_desc_t *select_plan_table(app_plan_mode_t mode) {
+    switch (mode) {
+    case APP_PLAN_MODE_OMNISCIENT:
+        return g_plan_table;
+    case APP_PLAN_MODE_BUS_ROUTE:
+        return g_plan_table_bus_route;
+    default:
+        return NULL;
+    }
 }
 
-bool app_plan_executor_decode(const uint8_t *payload, size_t payload_len, app_plan_t *plan) {
-    if (payload == NULL || plan == NULL || payload_len == 0u) {
+static void decode_action(const plan_action_t *raw_action, app_plan_action_t *action) {
+    action->type = (action_type_t)raw_action->type;
+    action->branch_id = 0u;
+    action->color_id = 0u;
+    action->slot_index = 0u;
+
+    switch (action->type) {
+    case ACT_PICK_LOCK:
+    case ACT_DROP_LOCK:
+        action->branch_id = raw_action->arg0;
+        break;
+    case ACT_PICK_RESOURCE:
+        action->branch_id = raw_action->arg0;
+        action->slot_index = raw_action->arg1;
+        break;
+    case ACT_DROP_RESOURCE:
+        action->color_id = raw_action->arg0;
+        break;
+    case ACT_RETURN_START:
+    case ACT_END_ROUND:
+    default:
+        break;
+    }
+}
+
+bool app_plan_executor_get_action(app_plan_mode_t mode, uint16_t layout_id, uint8_t step_index,
+                                  app_plan_action_t *action) {
+    const plan_desc_t *plan_table = select_plan_table(mode);
+    if (plan_table == NULL || action == NULL || layout_id >= g_layout_count) {
         return false;
     }
 
-    const size_t step_count = payload[0];
-    const size_t expected_len = 1u + (step_count * 3u);
-
-    if (step_count > APP_PLAN_MAX_STEPS || payload_len != expected_len) {
+    const plan_desc_t *plan = &plan_table[layout_id];
+    if (step_index >= plan->action_count) {
         return false;
     }
 
-    plan->step_count = step_count;
-
-    for (size_t i = 0; i < step_count; ++i) {
-        const size_t offset = 1u + (i * 3u);
-        const uint8_t opcode_value = payload[offset];
-
-        if (!is_valid_opcode(opcode_value)) {
-            plan->step_count = 0u;
-            return false;
-        }
-
-        plan->steps[i].opcode = (app_plan_opcode_t)opcode_value;
-        plan->steps[i].arg0 = payload[offset + 1u];
-        plan->steps[i].arg1 = payload[offset + 2u];
-    }
-
+    decode_action(&plan->actions[step_index], action);
     return true;
 }

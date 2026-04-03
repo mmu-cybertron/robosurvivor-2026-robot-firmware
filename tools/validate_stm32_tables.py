@@ -11,6 +11,8 @@ REQUIRED_FILES = (
     "generated_layouts.c",
     "generated_plan_table.h",
     "generated_plan_table.c",
+    "generated_plan_table_bus_route.h",
+    "generated_plan_table_bus_route.c",
     "generated_plan_table_lifo.h",
     "generated_plan_table_lifo.c",
     "generated_routes.h",
@@ -31,6 +33,8 @@ REQUIRED_SNIPPETS = {
         "extern const plan_desc_t g_plan_table[576];",
     ),
     "generated_plan_table.c": ("const plan_desc_t g_plan_table[576] = {",),
+    "generated_plan_table_bus_route.h": ("extern const plan_desc_t g_plan_table_bus_route[576];",),
+    "generated_plan_table_bus_route.c": ("const plan_desc_t g_plan_table_bus_route[576] = {",),
     "generated_plan_table_lifo.h": ("extern const plan_desc_t g_plan_table_lifo[576];",),
     "generated_plan_table_lifo.c": ("const plan_desc_t g_plan_table_lifo[576] = {",),
     "generated_routes.h": (

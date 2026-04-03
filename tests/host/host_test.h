@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define TEST_ASSERT(expr)                                                                          \
     do {                                                                                           \
@@ -23,11 +24,27 @@
         }                                                                                          \
     } while (0)
 
+#define TEST_ASSERT_STR_EQ(expected, actual)                                                       \
+    do {                                                                                           \
+        const char *_expected = (expected);                                                        \
+        const char *_actual = (actual);                                                            \
+        if (strcmp(_expected, _actual) != 0) {                                                     \
+            fprintf(stderr, "%s:%d: expected \"%s\", got \"%s\"\n", __FILE__, __LINE__, _expected, \
+                    _actual);                                                                      \
+            exit(1);                                                                               \
+        }                                                                                          \
+    } while (0)
+
 void test_layout_candidate_filtering(void);
-void test_plan_executor_decodes_steps(void);
-void test_plan_executor_rejects_invalid_opcode(void);
-void test_route_wrapper_validation(void);
+void test_plan_executor_selects_plan_mode_and_layout(void);
+void test_plan_executor_resolves_targets_and_step_progression(void);
+void test_route_lookup_and_nearest_black_zone(void);
 void test_fallback_transitions(void);
-void test_match_state_transitions(void);
+void test_match_state_applies_lock_and_resource_rules(void);
+void test_dual_mode_flow_progresses_after_success(void);
+void test_match_runner_reports_first_step_for_each_mode(void);
+void test_match_runner_advances_and_stops_on_failure(void);
+void test_match_runner_can_complete_full_plan_in_auto_loop(void);
+void test_debug_cli_parsing_and_formatting(void);
 
 #endif

@@ -117,4 +117,21 @@ if(ROBOSURVIVOR_ENABLE_HOST_TESTS AND NOT CMAKE_CROSSCOMPILING)
     robosurvivor_apply_warnings(robosurvivor_host_tests)
     add_test(NAME robosurvivor_host_tests COMMAND robosurvivor_host_tests)
   endif()
+
+  add_executable(
+    robosurvivor_host_debug_runner
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/host/debug_runner.c"
+  )
+  target_include_directories(robosurvivor_host_debug_runner
+    PRIVATE
+      "${CMAKE_CURRENT_SOURCE_DIR}/include"
+      "${CMAKE_CURRENT_SOURCE_DIR}/generated/plans"
+  )
+  target_link_libraries(
+    robosurvivor_host_debug_runner
+    PRIVATE
+      robosurvivor_app
+      robosurvivor_generated_plans
+  )
+  robosurvivor_apply_warnings(robosurvivor_host_debug_runner)
 endif()

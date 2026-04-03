@@ -1,20 +1,52 @@
 #ifndef APP_MATCH_H
 #define APP_MATCH_H
 
+#include <stdbool.h>
+#include <stdint.h>
+
 #include "app_fallback.h"
 #include "app_manipulator.h"
 #include "app_match_state.h"
 #include "app_nav_fsm.h"
+#include "app_plan_executor.h"
+#include "generated_routes.h"
+
+typedef enum {
+    APP_MATCH_RUN_IDLE = 0,
+    APP_MATCH_RUN_READY,
+    APP_MATCH_RUN_RUNNING,
+    APP_MATCH_RUN_COMPLETED,
+    APP_MATCH_RUN_FAILED,
+} app_match_run_state_t;
+
+typedef struct {
+    uint16_t layout_id;
+    app_plan_mode_t plan_mode;
+} app_match_config_t;
+
+typedef struct {
+    app_plan_action_t action;
+    node_id_t target_node;
+    bool has_route;
+    route_entry_t route;
+} app_match_step_view_t;
 
 typedef struct {
     app_match_state_t state;
     app_nav_fsm_t nav;
     app_manipulator_t manipulator;
     app_fallback_t fallback;
+    app_match_config_t config;
+    app_match_run_state_t run_state;
 } app_match_t;
 
 void app_match_init(app_match_t *match);
 bool app_match_begin(app_match_t *match);
 bool app_match_complete(app_match_t *match);
+
+bool app_match_start(app_match_t *match, const app_match_config_t *config);
+bool app_match_get_current_step(app_match_t *match, app_match_step_view_t *step_view);
+bool app_match_apply_step_success(app_match_t *match);
+bool app_match_mark_failed(app_match_t *match);
 
 #endif
