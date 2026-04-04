@@ -68,6 +68,10 @@ bool app_debug_cli_parse_mode(const char *text, app_plan_mode_t *mode) {
         *mode = APP_PLAN_MODE_BUS_ROUTE;
         return true;
     }
+    if (strcmp(normalized, "bus_live") == 0 || strcmp(normalized, "live") == 0) {
+        *mode = APP_PLAN_MODE_BUS_LIVE;
+        return true;
+    }
 
     return false;
 }

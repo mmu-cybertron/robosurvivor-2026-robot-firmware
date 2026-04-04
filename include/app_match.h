@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #include "app_fallback.h"
+#include "app_bus_live_policy.h"
 #include "app_manipulator.h"
 #include "app_match_state.h"
 #include "app_nav_fsm.h"
@@ -32,11 +33,19 @@ typedef struct {
 } app_match_step_view_t;
 
 typedef struct {
+    bool pending;
+    uint8_t branch_id;
+    uint8_t slot_index;
+} app_match_pending_pick_reveal_t;
+
+typedef struct {
     app_match_state_t state;
     app_nav_fsm_t nav;
     app_manipulator_t manipulator;
     app_fallback_t fallback;
     app_match_config_t config;
+    app_bus_live_knowledge_t bus_live_knowledge;
+    app_match_pending_pick_reveal_t pending_pick_reveal;
     app_match_run_state_t run_state;
 } app_match_t;
 
@@ -47,6 +56,9 @@ bool app_match_complete(app_match_t *match);
 bool app_match_start(app_match_t *match, const app_match_config_t *config);
 bool app_match_get_current_step(app_match_t *match, app_match_step_view_t *step_view);
 bool app_match_apply_step_success(app_match_t *match);
+bool app_match_has_pending_pick_reveal(const app_match_t *match);
+bool app_match_apply_pick_reveal(app_match_t *match, uint8_t branch_id, uint8_t slot_index,
+                                 uint8_t color_id);
 bool app_match_mark_failed(app_match_t *match);
 
 #endif

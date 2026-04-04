@@ -22,6 +22,8 @@ void test_debug_cli_parsing_and_formatting(void) {
     TEST_ASSERT_EQ(APP_PLAN_MODE_OMNISCIENT, mode);
     TEST_ASSERT(app_debug_cli_parse_mode("bus", &mode));
     TEST_ASSERT_EQ(APP_PLAN_MODE_BUS_ROUTE, mode);
+    TEST_ASSERT(app_debug_cli_parse_mode("bus_live", &mode));
+    TEST_ASSERT_EQ(APP_PLAN_MODE_BUS_LIVE, mode);
     TEST_ASSERT(!app_debug_cli_parse_mode("weird", &mode));
 
     TEST_ASSERT(app_debug_cli_parse_run_mode("", &run_mode));

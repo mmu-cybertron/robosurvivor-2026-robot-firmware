@@ -16,5 +16,5 @@ void test_route_lookup_and_nearest_black_zone(void) {
     TEST_ASSERT(entry->step_count > 0u);
 
     TEST_ASSERT(app_route_target_node_for_action(&drop_lock, NODE_LOCK_GREEN, &target));
-    TEST_ASSERT_EQ(NODE_BLACK_ZONE, target);
+    TEST_ASSERT_EQ(NODE_BLACK_ZONE_RIGHT, target);
 }
