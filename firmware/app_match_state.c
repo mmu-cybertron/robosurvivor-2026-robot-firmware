@@ -49,6 +49,7 @@ static bool validate_pick_resource(const app_match_state_t *state,
         return false;
     }
     if (action->slot_index == 1u) {
+        /* Slot 2 is only legal once slot 1 on the same branch was already picked. */
         const uint8_t first_slot_bit = slot_bit_index(action->branch_id, 0u);
         if ((state->picked_slots_mask & (uint8_t)(1u << first_slot_bit)) == 0u) {
             return false;
