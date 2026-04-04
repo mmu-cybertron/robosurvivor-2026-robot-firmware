@@ -12,6 +12,7 @@
 #include "app_plan_executor.h"
 #include "generated_routes.h"
 
+/* High-level lifecycle states for one match run. */
 typedef enum {
     APP_MATCH_RUN_IDLE = 0,
     APP_MATCH_RUN_READY,
@@ -32,6 +33,7 @@ typedef struct {
     route_entry_t route;
 } app_match_step_view_t;
 
+/* Top-level coordinator state shared by host tests and future firmware flow. */
 typedef struct {
     bool pending;
     uint8_t branch_id;
@@ -53,8 +55,11 @@ void app_match_init(app_match_t *match);
 bool app_match_begin(app_match_t *match);
 bool app_match_complete(app_match_t *match);
 
+/* Reset the coordinator for the selected layout and imported policy mode. */
 bool app_match_start(app_match_t *match, const app_match_config_t *config);
+/* Read the current action plus its resolved target node and route entry. */
 bool app_match_get_current_step(app_match_t *match, app_match_step_view_t *step_view);
+/* Advance logical state only after the current step is considered successful. */
 bool app_match_apply_step_success(app_match_t *match);
 bool app_match_has_pending_pick_reveal(const app_match_t *match);
 bool app_match_apply_pick_reveal(app_match_t *match, uint8_t branch_id, uint8_t slot_index,

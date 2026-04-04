@@ -10,6 +10,7 @@
 
 #define APP_MATCH_STATE_CARRY_CAPACITY 2u
 
+/* Minimal logical state needed to replay a match without hardware feedback. */
 typedef struct {
     uint8_t color_id;
     uint8_t source_branch_id;
@@ -33,6 +34,7 @@ typedef struct app_match_state {
 } app_match_state_t;
 
 bool app_match_state_init(app_match_state_t *state, uint16_t layout_id);
+/* Apply one successful high-level action to the logical match snapshot. */
 bool app_match_state_apply_success(app_match_state_t *state, const app_plan_action_t *action,
                                    node_id_t target_node);
 bool app_match_state_apply_pick_resource_start(app_match_state_t *state,
