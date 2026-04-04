@@ -13,6 +13,7 @@ void test_plan_executor_selects_plan_mode_and_layout(void) {
     TEST_ASSERT_EQ(BRANCH_RED, omni_action.branch_id);
     TEST_ASSERT_EQ(ACT_PICK_LOCK, bus_action.type);
     TEST_ASSERT_EQ(BRANCH_YELLOW, bus_action.branch_id);
+    TEST_ASSERT(!app_plan_executor_get_action(APP_PLAN_MODE_BUS_LIVE, 0u, 0u, &bus_action));
 }
 
 void test_plan_executor_resolves_targets_and_step_progression(void) {

@@ -12,8 +12,9 @@ The repo is organized around three ideas:
 Current host-side workflow:
 
 - choose a `layout_id` explicitly
-- choose a plan mode: `omni` or `bus`
-- execute the matching imported plan table against the shared route table
+- choose a plan mode: `omni`, `bus`, or `bus_live`
+- execute either an imported plan table or the live bus policy against the
+  shared route table
 - inspect progress using host tests and the host debug runner
 
 ## Layout
@@ -60,7 +61,7 @@ cmake --build --preset debug
 The runner prompts for:
 
 - `layout_id`
-- mode: `bus` or `omni`
+- mode: `bus`, `bus_live`, or `omni`
 - run mode: `step` or `auto`
 
 Runner commands in `step` mode:
@@ -88,6 +89,22 @@ Imported plan families:
 - `generated_plan_table_bus_route.*`: bus-route plan family
 - `generated_plan_table_lifo.*`: alternate LiFo plan family
 - `generated_layouts.*` and `generated_routes.*`: shared layout and route tables
+
+Mode meanings:
+
+- `omni`: precomputed omniscient imported plan table
+- `bus`: precomputed bus-policy imported plan table
+- `bus_live`: observed-only post-pickup bus policy. It uses the firmware-side
+  lightweight router for runtime scoring and only reasons from colors revealed
+  after a successful pickup.
+
+`bus_live` implementation note:
+
+- the policy itself does not read the true layout colors
+- future STM32 sensing should report pickup reveals through
+  `app_match_apply_pick_reveal(...)`
+- the host debug runner currently injects those reveal events from the chosen
+  `layout_id` so hidden-layout logic can be exercised before sensors exist
 
 Cross-compile firmware when `arm-none-eabi-gcc` is available:
 

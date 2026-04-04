@@ -1,7 +1,7 @@
 # Host Debug Runner
 
 The host debug runner is a host-only tool for inspecting imported RoboSurvivor
-plans without STM32 hardware.
+plans and the live hidden-layout `bus_live` policy without STM32 hardware.
 
 It is for logic debugging, not production control.
 
@@ -24,7 +24,7 @@ cmake --build --preset debug
 The runner prompts for:
 
 - `layout_id`
-- mode: `bus` or `omni`
+- mode: `bus`, `bus_live`, or `omni`
 - run mode: `step` or `auto`
 
 ## Step Mode
@@ -38,11 +38,15 @@ Commands:
 - `f`: stop immediately and exit non-zero
 - `q`: print the current state and quit
 
+For `bus_live`, a successful `PICK_RESOURCE` also prints a reveal line and
+updates observed slot knowledge through the same match API that future sensor
+code should call.
+
 Example:
 
 ```text
 Layout ID: 0
-Mode (bus|omni): omni
+Mode (bus|bus_live|omni): omni
 Run mode (step|auto) [step]: step
 Command [s=success, f=fail, q=quit]:
 ```
@@ -57,7 +61,7 @@ Example:
 
 ```text
 Layout ID: 0
-Mode (bus|omni): omni
+Mode (bus|bus_live|omni): omni
 Run mode (step|auto) [step]: auto
 [step 00] PICK_LOCK RED -> LOCK_RED | node=START step=0 ...
 Final: node=START step=25 ... completed=yes
@@ -67,7 +71,11 @@ Final: node=START step=25 ... completed=yes
 
 - `omni` uses the omniscient imported plan family.
 - `bus` uses the bus-route imported plan family.
+- `bus_live` uses the live heuristic bus policy plus the firmware-side
+  lightweight router and observed post-pickup slot knowledge.
 - `auto` does not simulate hardware; it only applies logical success.
+- in `bus_live`, `auto` injects reveal events from the chosen host-side
+  `layout_id` immediately after each successful pickup
 - route details remain verbose in `step` mode and compact in `auto` mode.
 
 ## Current Limitations

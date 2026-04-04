@@ -30,10 +30,12 @@ void test_match_state_applies_lock_and_resource_rules(void) {
     TEST_ASSERT(app_match_state_apply_success(&state, &pick_lock, NODE_LOCK_RED));
     TEST_ASSERT_EQ(NODE_LOCK_RED, state.current_node);
     TEST_ASSERT_EQ(1u << BRANCH_RED, state.held_locks_mask);
+    TEST_ASSERT_EQ(1, state.held_lock_count);
     TEST_ASSERT_EQ(1, state.plan_step_index);
 
     TEST_ASSERT(app_match_state_apply_success(&state, &drop_lock, NODE_BLACK_ZONE));
     TEST_ASSERT_EQ(0, state.held_locks_mask);
+    TEST_ASSERT_EQ(0, state.held_lock_count);
     TEST_ASSERT_EQ(1u << BRANCH_RED, state.locks_cleared_mask);
     TEST_ASSERT_EQ(2, state.plan_step_index);
 
