@@ -2,6 +2,7 @@
 
 #include "app_plan_executor.h"
 
+/* Map the public mode enum to the matching generated simulator plan table. */
 static const plan_desc_t *select_plan_table(app_plan_mode_t mode) {
     switch (mode) {
     case APP_PLAN_MODE_OMNISCIENT:
@@ -14,6 +15,7 @@ static const plan_desc_t *select_plan_table(app_plan_mode_t mode) {
 }
 
 static void decode_action(const plan_action_t *raw_action, app_plan_action_t *action) {
+    /* Generated tables use compact args; the app layer wants explicit decoded fields. */
     action->type = (action_type_t)raw_action->type;
     action->branch_id = 0u;
     action->color_id = 0u;

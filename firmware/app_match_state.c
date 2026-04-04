@@ -3,6 +3,7 @@
 
 #include "app_match_state.h"
 
+/* Carry capacity counts both black locks and colored resources. */
 static uint8_t total_carried_items(const app_match_state_t *state) {
     uint8_t total = 0u;
     for (uint8_t color = 0u; color < COLOR_ID_T_COUNT; ++color) {
@@ -84,6 +85,7 @@ bool app_match_state_apply_success(app_match_state_t *state, const app_plan_acti
             return false;
         }
         if (action->slot_index == 1u) {
+            /* Slot 2 is only reachable once slot 1 on the same branch was picked first. */
             const uint8_t first_slot_bit = slot_bit_index(action->branch_id, 0u);
             if ((state->picked_slots_mask & (uint8_t)(1u << first_slot_bit)) == 0u) {
                 return false;

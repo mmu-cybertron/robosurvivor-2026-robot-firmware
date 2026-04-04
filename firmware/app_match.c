@@ -4,6 +4,12 @@
 #include "app_match.h"
 #include "app_route.h"
 
+/*
+ * Build the runner-facing view for the active step by combining:
+ * - the decoded high-level action from the selected plan table
+ * - the target node for that action
+ * - the generated route entry, when movement is required
+ */
 static bool fill_step_view(app_match_t *match, app_match_step_view_t *step_view) {
     const route_entry_t *route = NULL;
 
@@ -107,6 +113,7 @@ bool app_match_apply_step_success(app_match_t *match) {
         return false;
     }
 
+    /* Re-read the currently active step so state only advances from one source of truth. */
     if (!app_match_state_apply_success(&match->state, &step_view.action, step_view.target_node)) {
         return false;
     }
