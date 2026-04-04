@@ -111,7 +111,7 @@ bool app_match_state_apply_success(app_match_state_t *state, const app_plan_acti
         if ((state->held_locks_mask & (uint8_t)(1u << action->branch_id)) == 0u) {
             return false;
         }
-        state->held_locks_mask &= (uint8_t)~(1u << action->branch_id);
+        state->held_locks_mask &= (uint8_t) ~(1u << action->branch_id);
         for (uint8_t lock_index = 0u; lock_index < state->held_lock_count; ++lock_index) {
             if (state->held_lock_branch_ids[lock_index] == action->branch_id) {
                 for (uint8_t shift = lock_index; shift + 1u < state->held_lock_count; ++shift) {
