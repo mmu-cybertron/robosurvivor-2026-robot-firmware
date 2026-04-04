@@ -178,12 +178,13 @@ bool app_match_state_apply_success(app_match_state_t *state, const app_plan_acti
 bool app_match_state_apply_pick_resource_start(app_match_state_t *state,
                                                const app_plan_action_t *action,
                                                node_id_t target_node) {
-    const uint8_t slot_bit = slot_bit_index(action->branch_id, action->slot_index);
+    uint8_t slot_bit = 0u;
 
     if (state == NULL || action == NULL || action->type != ACT_PICK_RESOURCE ||
         target_node >= NODE_ID_T_COUNT || !validate_pick_resource(state, action)) {
         return false;
     }
+    slot_bit = slot_bit_index(action->branch_id, action->slot_index);
     if (!advance_to_target(state, target_node)) {
         return false;
     }
