@@ -30,6 +30,13 @@ Current imported file set:
 - `generated_routes.h`
 - `generated_routes.c`
 
+Runtime note:
+
+- `bus_live` does not add a new generated plan table. It reuses the shared
+  imported routes and computes live policy actions at runtime in firmware.
+- the imported layouts are still useful on host today because the debug runner
+  uses them to simulate post-pickup reveal events until real sensing exists.
+
 ## Validation
 
 Run:

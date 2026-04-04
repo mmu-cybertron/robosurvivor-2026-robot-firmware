@@ -28,12 +28,24 @@ static const char *k_color_names[COLOR_ID_T_COUNT] = {
     "GREEN",
 };
 
+static const char *format_known_color_name(app_policy_known_color_t color) {
+    if (color == APP_POLICY_COLOR_UNKNOWN) {
+        return "?";
+    }
+    if ((uint8_t)color >= COLOR_ID_T_COUNT) {
+        return "X";
+    }
+    return k_color_names[color];
+}
+
 const char *app_debug_format_mode_name(app_plan_mode_t mode) {
     switch (mode) {
     case APP_PLAN_MODE_OMNISCIENT:
         return "omni";
     case APP_PLAN_MODE_BUS_ROUTE:
         return "bus";
+    case APP_PLAN_MODE_BUS_LIVE:
+        return "bus_live";
     default:
         return "unknown";
     }
@@ -115,6 +127,24 @@ bool app_debug_format_state(const app_match_state_t *state, char *buffer, size_t
                     (unsigned)state->carried_resource_counts[COLOR_BLUE],
                     (unsigned)state->carried_resource_counts[COLOR_GREEN],
                     (unsigned)state->placed_resource_count, state->completed ? "yes" : "no") > 0;
+}
+
+bool app_debug_format_known_slots(const app_bus_live_knowledge_t *knowledge, char *buffer,
+                                  size_t buffer_size) {
+    if (knowledge == NULL || buffer == NULL || buffer_size == 0u) {
+        return false;
+    }
+
+    return snprintf(buffer, buffer_size,
+                    "observed=RED:%s,%s | YELLOW:%s,%s | BLUE:%s,%s | GREEN:%s,%s",
+                    format_known_color_name(knowledge->known_slots[BRANCH_RED][0]),
+                    format_known_color_name(knowledge->known_slots[BRANCH_RED][1]),
+                    format_known_color_name(knowledge->known_slots[BRANCH_YELLOW][0]),
+                    format_known_color_name(knowledge->known_slots[BRANCH_YELLOW][1]),
+                    format_known_color_name(knowledge->known_slots[BRANCH_BLUE][0]),
+                    format_known_color_name(knowledge->known_slots[BRANCH_BLUE][1]),
+                    format_known_color_name(knowledge->known_slots[BRANCH_GREEN][0]),
+                    format_known_color_name(knowledge->known_slots[BRANCH_GREEN][1])) > 0;
 }
 
 bool app_debug_format_trace_line(uint8_t step_index, const app_plan_action_t *action,

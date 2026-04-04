@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 #include "app_route.h"
+#include "app_router.h"
 
 static const node_id_t k_branch_lock_nodes[BRANCH_ID_T_COUNT] = {
     NODE_LOCK_RED,
@@ -22,22 +23,6 @@ static const node_id_t k_color_zone_nodes[COLOR_ID_T_COUNT] = {
     NODE_ZONE_BLUE,
     NODE_ZONE_GREEN,
 };
-
-static node_id_t nearest_black_zone(node_id_t from_node) {
-    const route_entry_t *left_entry = &g_route_table[from_node][NODE_BLACK_ZONE];
-    const route_entry_t *right_entry = &g_route_table[from_node][NODE_BLACK_ZONE_RIGHT];
-
-    if (!left_entry->valid) {
-        return NODE_BLACK_ZONE_RIGHT;
-    }
-    if (!right_entry->valid) {
-        return NODE_BLACK_ZONE;
-    }
-    if (left_entry->step_count <= right_entry->step_count) {
-        return NODE_BLACK_ZONE;
-    }
-    return NODE_BLACK_ZONE_RIGHT;
-}
 
 bool app_route_get(node_id_t from_node, node_id_t to_node, const route_entry_t **entry) {
     if (entry == NULL || from_node >= NODE_ID_T_COUNT || to_node >= NODE_ID_T_COUNT) {
@@ -67,10 +52,10 @@ bool app_route_target_node_for_action(const app_plan_action_t *action, node_id_t
         *target_node = k_branch_lock_nodes[action->branch_id];
         return true;
     case ACT_DROP_LOCK:
-        if (current_node >= NODE_ID_T_COUNT) {
+        if (current_node >= NODE_ID_T_COUNT ||
+            !app_router_nearest_black_zone(current_node, target_node)) {
             return false;
         }
-        *target_node = nearest_black_zone(current_node);
         return true;
     case ACT_PICK_RESOURCE:
         if (action->branch_id >= BRANCH_ID_T_COUNT || action->slot_index > 1u) {
@@ -88,6 +73,29 @@ bool app_route_target_node_for_action(const app_plan_action_t *action, node_id_t
         *target_node = NODE_START;
         return true;
     case ACT_END_ROUND:
+    default:
+        return false;
+    }
+}
+
+bool app_route_color_zone_for_node(node_id_t node_id, uint8_t *color_id) {
+    if (color_id == NULL) {
+        return false;
+    }
+
+    switch (node_id) {
+    case NODE_ZONE_RED:
+        *color_id = COLOR_RED;
+        return true;
+    case NODE_ZONE_YELLOW:
+        *color_id = COLOR_YELLOW;
+        return true;
+    case NODE_ZONE_BLUE:
+        *color_id = COLOR_BLUE;
+        return true;
+    case NODE_ZONE_GREEN:
+        *color_id = COLOR_GREEN;
+        return true;
     default:
         return false;
     }

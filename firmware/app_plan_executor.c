@@ -1,5 +1,7 @@
 #include <stddef.h>
 
+#include "app_bus_live_policy.h"
+#include "app_match_state.h"
 #include "app_plan_executor.h"
 
 static const plan_desc_t *select_plan_table(app_plan_mode_t mode) {
@@ -8,6 +10,7 @@ static const plan_desc_t *select_plan_table(app_plan_mode_t mode) {
         return g_plan_table;
     case APP_PLAN_MODE_BUS_ROUTE:
         return g_plan_table_bus_route;
+    case APP_PLAN_MODE_BUS_LIVE:
     default:
         return NULL;
     }
@@ -52,4 +55,23 @@ bool app_plan_executor_get_action(app_plan_mode_t mode, uint16_t layout_id, uint
 
     decode_action(&plan->actions[step_index], action);
     return true;
+}
+
+bool app_plan_executor_get_action_for_state(app_plan_mode_t mode,
+                                            const struct app_match_state *state,
+                                            const struct app_bus_live_knowledge *knowledge,
+                                            app_plan_action_t *action) {
+    const app_match_state_t *typed_state = (const app_match_state_t *)state;
+    const app_bus_live_knowledge_t *typed_knowledge = (const app_bus_live_knowledge_t *)knowledge;
+
+    if (state == NULL || action == NULL) {
+        return false;
+    }
+
+    if (mode == APP_PLAN_MODE_BUS_LIVE) {
+        return app_bus_live_policy_next_action(typed_state, typed_knowledge, action);
+    }
+
+    return app_plan_executor_get_action(mode, typed_state->layout_id, typed_state->plan_step_index,
+                                        action);
 }

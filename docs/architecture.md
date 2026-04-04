@@ -6,19 +6,28 @@ imported RoboSurvivor plans before STM32 peripheral integration.
 Current execution flow:
 
 1. choose a `layout_id`
-2. choose a plan mode: `omniscient` or `bus_route`
-3. decode the next high-level action from the imported plan table
+2. choose a plan mode: `omniscient`, `bus_route`, or `bus_live`
+3. decode the next high-level action from either an imported plan table or the
+   live bus policy
 4. resolve the target node and route through the generated route table
 5. update logical match state after success
+6. for `bus_live` resource pickups, wait for a reveal event before planning the
+   next step
 6. continue until failure or plan completion
 
 ## Runtime modules
 
 - `app_match`: top-level coordinator plus host-runner execution loop.
 - `app_match_state`: logical match state for carried locks/resources, picked
-  slots, current node, and plan step progression.
-- `app_plan_executor`: dual-mode plan selection and decoding for imported
-  `omniscient` and `bus_route` tables.
+  slots, current node, inventory order, elapsed time, and plan step
+  progression.
+- `app_plan_executor`: mode selection and action decoding for imported
+  `omniscient`/`bus_route` tables plus live `bus_live` action generation.
+- `app_router`: lightweight on-device routing cost model used by the live bus
+  policy and black-zone selection.
+- `app_bus_live_policy`: runtime C port of the simulator's
+  `BusRevealedAfterPickupPolicy` observed flavor. It uses revealed slot
+  knowledge only and does not consume the true layout colors.
 - `app_route`: target resolution and route-table access against generated node
   pairs.
 - `app_nav_fsm`: navigation finite-state-machine skeleton.
@@ -28,6 +37,18 @@ Current execution flow:
   input.
 - `app_debug_format`: host-only formatting helpers for actions, state, and
   compact trace output.
+
+## `bus_live` Reveal Boundary
+
+`bus_live` is the only hidden-layout mode in firmware.
+
+- `omni` and precomputed `bus_route` remain known-layout modes.
+- `bus_live` keeps a separate knowledge state of observed slot colors.
+- after a successful `PICK_RESOURCE`, the match enters a pending-reveal state
+  and will not plan the next action until `app_match_apply_pick_reveal(...)`
+  supplies the sensed color.
+- the host runner currently simulates that reveal from the selected layout so
+  the policy can be tested before real sensor integration.
 
 ## Build layers
 

@@ -4,6 +4,7 @@
 #include "app_debug_cli.h"
 #include "app_debug_format.h"
 #include "app_match.h"
+#include "generated_layouts.h"
 
 static int prompt_line(const char *label, char *buffer, size_t buffer_size) {
     if (label == NULL || buffer == NULL || buffer_size == 0u) {
@@ -22,6 +23,7 @@ static void print_step(const app_match_t *match, const app_match_step_view_t *st
     char action_buffer[128] = {0};
     char route_buffer[256] = {0};
     char state_buffer[256] = {0};
+    char knowledge_buffer[256] = {0};
 
     (void)app_debug_format_action(&step_view->action, action_buffer, sizeof(action_buffer));
     (void)app_debug_format_state(&match->state, state_buffer, sizeof(state_buffer));
@@ -38,12 +40,42 @@ static void print_step(const app_match_t *match, const app_match_step_view_t *st
         printf("Route: <none>\n");
     }
     printf("State: %s\n", state_buffer);
+    if (match->config.plan_mode == APP_PLAN_MODE_BUS_LIVE &&
+        app_debug_format_known_slots(&match->bus_live_knowledge, knowledge_buffer,
+                                     sizeof(knowledge_buffer))) {
+        printf("Knowledge: %s\n", knowledge_buffer);
+    }
+}
+
+static int inject_pick_reveal(app_match_t *match) {
+    const uint8_t branch_id = match->pending_pick_reveal.branch_id;
+    const uint8_t slot_index = match->pending_pick_reveal.slot_index;
+    const uint8_t color_id = g_layouts[match->config.layout_id].slots[branch_id][slot_index];
+
+    if (!app_match_has_pending_pick_reveal(match) || color_id >= COLOR_ID_T_COUNT ||
+        !app_match_apply_pick_reveal(match, branch_id, slot_index, color_id)) {
+        puts("Could not apply pickup reveal.");
+        return 0;
+    }
+
+    printf("Reveal: branch=%s slot=%u color=%s\n",
+           branch_id == BRANCH_RED      ? "RED"
+           : branch_id == BRANCH_YELLOW ? "YELLOW"
+           : branch_id == BRANCH_BLUE   ? "BLUE"
+                                        : "GREEN",
+           (unsigned)(slot_index + 1u),
+           color_id == COLOR_RED      ? "RED"
+           : color_id == COLOR_YELLOW ? "YELLOW"
+           : color_id == COLOR_BLUE   ? "BLUE"
+                                      : "GREEN");
+    return 1;
 }
 
 static int run_auto_trace(app_match_t *match) {
     app_match_step_view_t step_view = {0};
     char trace_buffer[512] = {0};
     char summary_buffer[256] = {0};
+    char knowledge_buffer[256] = {0};
 
     while (app_match_get_current_step(match, &step_view)) {
         if (!app_debug_format_trace_line(match->state.plan_step_index, &step_view.action,
@@ -54,10 +86,20 @@ static int run_auto_trace(app_match_t *match) {
         }
         puts(trace_buffer);
         if (!app_match_apply_step_success(match)) {
-            if (app_debug_format_final_summary(&match->state, summary_buffer, sizeof(summary_buffer))) {
+            if (app_debug_format_final_summary(&match->state, summary_buffer,
+                                               sizeof(summary_buffer))) {
                 printf("Auto-run failed. %s\n", summary_buffer);
             }
             return 1;
+        }
+        if (app_match_has_pending_pick_reveal(match)) {
+            if (!inject_pick_reveal(match)) {
+                return 1;
+            }
+            if (app_debug_format_known_slots(&match->bus_live_knowledge, knowledge_buffer,
+                                             sizeof(knowledge_buffer))) {
+                printf("Knowledge: %s\n", knowledge_buffer);
+            }
         }
     }
 
@@ -87,11 +129,11 @@ int main(void) {
 
     input[0] = '\0';
     while (!app_debug_cli_parse_mode(input, &config.plan_mode)) {
-        if (!prompt_line("Mode (bus|omni): ", input, sizeof(input))) {
+        if (!prompt_line("Mode (bus|bus_live|omni): ", input, sizeof(input))) {
             return 1;
         }
         if (!app_debug_cli_parse_mode(input, &config.plan_mode)) {
-            puts("Invalid mode. Enter 'bus' or 'omni'.");
+            puts("Invalid mode. Enter 'bus', 'bus_live', or 'omni'.");
         }
     }
 
@@ -123,6 +165,9 @@ int main(void) {
         if (input[0] == 's' || input[0] == 'S') {
             if (!app_match_apply_step_success(&match)) {
                 puts("Could not apply step success.");
+                return 1;
+            }
+            if (app_match_has_pending_pick_reveal(&match) && !inject_pick_reveal(&match)) {
                 return 1;
             }
             continue;
