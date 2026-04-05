@@ -50,6 +50,49 @@ Current execution flow:
 - the host runner currently simulates that reveal from the selected layout so
   the policy can be tested before real sensor integration.
 
+## Execution Environments
+
+The intended architecture is one shared application core with different outer
+adapters for host debugging and future STM32 runtime execution.
+
+Shared core:
+
+- `app_match`
+- `app_match_state`
+- `app_plan_executor`
+- `app_route`
+- `app_router`
+- policy logic such as `app_bus_live_policy`
+
+Host-specific adapter:
+
+- `tools/host/debug_runner.c`
+- `app_debug_cli`
+- `app_debug_format`
+- simulated success/failure and simulated pickup reveal injection
+
+Future STM32-specific adapter:
+
+- board main loop / runtime coordinator
+- nav execution over motors and line sensors
+- manipulator execution
+- color sensor read + classification
+- conversion of classified pickup color into `app_match_apply_pick_reveal(...)`
+
+```mermaid
+flowchart TD
+    Core["Shared Logic Core<br/>app_match<br/>app_match_state<br/>app_plan_executor<br/>app_route<br/>app_router"] --> Host["Host Debug Runner<br/>stdin/stdout<br/>simulated success/failure<br/>simulated reveal"]
+    Core --> STM32["Future STM32 Runtime<br/>event loop<br/>nav driver<br/>manipulator driver<br/>sensor/classifier"]
+```
+
+Practical rule:
+
+- do not fork the core firmware logic for host and STM32
+- keep environment-specific behavior in the host runner or future STM32
+  integration layer
+- treat `app_match_apply_pick_reveal(...)` as the application-layer seam where
+  classified sensor output enters the shared logic
+
 ## Build layers
 
 - `generated/cubemx`: board startup, linker script, and `.ioc` configuration.
