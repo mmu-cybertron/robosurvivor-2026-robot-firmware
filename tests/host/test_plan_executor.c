@@ -10,7 +10,7 @@ void test_plan_executor_selects_plan_mode_and_layout(void) {
     TEST_ASSERT(app_plan_executor_get_action(APP_PLAN_MODE_BUS_ROUTE, 0u, 0u, &bus_action));
 
     TEST_ASSERT_EQ(ACT_PICK_LOCK, omni_action.type);
-    TEST_ASSERT_EQ(BRANCH_RED, omni_action.branch_id);
+    TEST_ASSERT_EQ(BRANCH_BLUE, omni_action.branch_id);
     TEST_ASSERT_EQ(ACT_PICK_LOCK, bus_action.type);
     TEST_ASSERT_EQ(BRANCH_YELLOW, bus_action.branch_id);
     TEST_ASSERT(!app_plan_executor_get_action(APP_PLAN_MODE_BUS_LIVE, 0u, 0u, &bus_action));
@@ -28,6 +28,6 @@ void test_plan_executor_resolves_targets_and_step_progression(void) {
     TEST_ASSERT(app_route_target_node_for_action(&first_action, NODE_START, &first_target));
     TEST_ASSERT(app_route_target_node_for_action(&second_action, first_target, &second_target));
 
-    TEST_ASSERT_EQ(NODE_LOCK_RED, first_target);
-    TEST_ASSERT_EQ(NODE_LOCK_YELLOW, second_target);
+    TEST_ASSERT_EQ(NODE_LOCK_BLUE, first_target);
+    TEST_ASSERT_EQ(NODE_LOCK_GREEN, second_target);
 }
