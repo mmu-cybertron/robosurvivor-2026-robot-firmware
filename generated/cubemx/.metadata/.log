@@ -1,0 +1,58 @@
+!SESSION 2026-04-05 22:59:11.867 -----------------------------------------------
+eclipse.buildId=Version 1.18.1
+java.version=21.0.3
+java.vendor=Eclipse Adoptium
+BootLoader constants: OS=macosx, ARCH=x86_64, WS=cocoa, NL=en_MY
+Framework arguments:  -clearPersistedState
+Command-line arguments:  -os macosx -ws cocoa -arch x86_64 -clean -clearPersistedState
+
+This is a continuation of log file /Users/yoyojun/Documents/GitHub/robosurvivor-2026-robot-firmware/generated/cubemx/.metadata/.bak_0.log
+Created Time: 2026-04-05 22:59:35.448
+!SESSION 2026-04-05 22:59:11.867 -----------------------------------------------
+eclipse.buildId=Version 1.18.1
+java.version=21.0.3
+java.vendor=Eclipse Adoptium
+BootLoader constants: OS=macosx, ARCH=x86_64, WS=cocoa, NL=en_MY
+Framework arguments:  -clearPersistedState
+Command-line arguments:  -os macosx -ws cocoa -arch x86_64 -clean -clearPersistedState
+
+!ENTRY com.st.stm32cube.ide.mcu.informationcenter 4 4 2026-04-05 22:59:35.448
+!MESSAGE CubeMX plugin appears to be active, Log4j initialization might be too late.
+
+!ENTRY com.st.stm32cube.ide.mcu.informationcenter 1 1 2026-04-05 22:59:35.450
+!MESSAGE Log4j2 initialized with config file /Users/yoyojun/Documents/GitHub/robosurvivor-2026-robot-firmware/generated/cubemx/.metadata/.log4j2.xml
+
+!ENTRY com.st.stm32cube.ide.mcu.ide 1 1 2026-04-05 22:59:40.770
+!MESSAGE Started RMI Server, listening on port 41337
+!SESSION 2026-04-05 23:14:36.702 -----------------------------------------------
+eclipse.buildId=Version 2.1.1
+java.version=21.0.9
+java.vendor=Eclipse Adoptium
+BootLoader constants: OS=macosx, ARCH=x86_64, WS=cocoa, NL=en_MY
+Framework arguments:  -clearPersistedState
+Command-line arguments:  -os macosx -ws cocoa -arch x86_64 -clean -clearPersistedState -data file:/Users/yoyojun/Documents/GitHub/robosurvivor-2026-robot-firmware/generated/cubemx/
+
+!ENTRY com.st.stm32cube.ide.mcu.informationcenter 1 1 2026-04-05 23:14:53.183
+!MESSAGE Log4j2 initialized with config file /Users/yoyojun/Documents/GitHub/robosurvivor-2026-robot-firmware/generated/cubemx/.metadata/.log4j2.xml
+
+!ENTRY com.st.stm32cube.ide.mcu.ide 1 1 2026-04-05 23:15:03.797
+!MESSAGE Started RMI Server, listening on port 41338
+
+!ENTRY org.eclipse.cdt.core 1 0 2026-04-05 23:18:19.339
+!MESSAGE Indexed 'arc_um_2026' (24 sources, 124 headers) in 5.96 sec: 13,066 declarations; 64,194 references; 1 unresolved inclusions; 92 syntax errors; 240 unresolved names (0.31%)
+
+!ENTRY org.eclipse.cdt.core 1 0 2026-04-05 23:19:27.908
+!MESSAGE Indexed 'robosurvivor_main_board' (3 sources, 53 headers) in 0.616 sec: 1,954 declarations; 2,864 references; 0 unresolved inclusions; 2 syntax errors; 2 unresolved names (0.041%)
+!SESSION 2026-04-06 16:36:12.947 -----------------------------------------------
+eclipse.buildId=Version 2.1.1
+java.version=21.0.9
+java.vendor=Eclipse Adoptium
+BootLoader constants: OS=macosx, ARCH=x86_64, WS=cocoa, NL=en_MY
+Framework arguments:  -keyring /Users/yoyojun/.eclipse_keyring
+Command-line arguments:  -os macosx -ws cocoa -arch x86_64 -keyring /Users/yoyojun/.eclipse_keyring
+
+!ENTRY com.st.stm32cube.ide.mcu.informationcenter 1 1 2026-04-06 16:36:59.228
+!MESSAGE Log4j2 initialized with config file /Users/yoyojun/Documents/GitHub/robosurvivor-2026-robot-firmware/generated/cubemx/.metadata/.log4j2.xml
+
+!ENTRY com.st.stm32cube.ide.mcu.ide 1 1 2026-04-06 16:37:11.251
+!MESSAGE Started RMI Server, listening on port 41337

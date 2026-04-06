@@ -45,29 +45,34 @@ target_include_directories(robosurvivor_generated_plans
   PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/generated/plans"
 )
-target_compile_definitions(
-  robosurvivor_generated_plans
-  PRIVATE
-    PICK_LOCK=ACT_PICK_LOCK
-    DROP_LOCK=ACT_DROP_LOCK
-    PICK_RESOURCE=ACT_PICK_RESOURCE
-    DROP_RESOURCE=ACT_DROP_RESOURCE
-    RETURN_START=ACT_RETURN_START
-)
 
 if(ROBOSURVIVOR_ENABLE_FIRMWARE_TARGET AND CMAKE_CROSSCOMPILING)
-  set(BOARD_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/generated/cubemx/NUCLEO-G431RB")
+  set(BOARD_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/generated/cubemx/robosurvivor_main_board")
+  file(GLOB ROBOSURVIVOR_CUBEMX_CORE_SOURCES CONFIGURE_DEPENDS
+       "${BOARD_ROOT}/Core/Src/*.c")
+  file(GLOB ROBOSURVIVOR_CUBEMX_HAL_SOURCES CONFIGURE_DEPENDS
+       "${BOARD_ROOT}/Drivers/STM32F4xx_HAL_Driver/Src/*.c")
   add_executable(
     robosurvivor_firmware.elf
-    "${BOARD_ROOT}/Core/Src/main.c"
-    "${BOARD_ROOT}/Core/Src/system_stm32g4xx.c"
-    "${BOARD_ROOT}/startup/startup_stm32g431xx.s"
+    ${ROBOSURVIVOR_CUBEMX_CORE_SOURCES}
+    ${ROBOSURVIVOR_CUBEMX_HAL_SOURCES}
+    "${BOARD_ROOT}/Startup/startup_stm32f401retx.s"
   )
   target_include_directories(robosurvivor_firmware.elf
     PRIVATE
       "${BOARD_ROOT}/Core/Inc"
+      "${BOARD_ROOT}/Drivers/STM32F4xx_HAL_Driver/Inc"
+      "${BOARD_ROOT}/Drivers/STM32F4xx_HAL_Driver/Inc/Legacy"
+      "${BOARD_ROOT}/Drivers/CMSIS/Device/ST/STM32F4xx/Include"
+      "${BOARD_ROOT}/Drivers/CMSIS/Include"
       "${CMAKE_CURRENT_SOURCE_DIR}/include"
       "${CMAKE_CURRENT_SOURCE_DIR}/generated/plans"
+  )
+  target_compile_definitions(
+    robosurvivor_firmware.elf
+    PRIVATE
+      USE_HAL_DRIVER
+      STM32F401xE
   )
   target_link_libraries(
     robosurvivor_firmware.elf
@@ -78,7 +83,7 @@ if(ROBOSURVIVOR_ENABLE_FIRMWARE_TARGET AND CMAKE_CROSSCOMPILING)
   target_link_options(
     robosurvivor_firmware.elf
     PRIVATE
-      "-T${BOARD_ROOT}/STM32G431RBTX_FLASH.ld"
+      "-T${BOARD_ROOT}/STM32F401RETX_FLASH.ld"
       "-Wl,-Map=${CMAKE_BINARY_DIR}/robosurvivor_firmware.map"
       "-specs=nano.specs"
       "-specs=nosys.specs"

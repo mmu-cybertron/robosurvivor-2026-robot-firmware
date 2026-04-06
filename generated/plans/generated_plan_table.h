@@ -17,6 +17,26 @@ typedef enum {
 
 #define MAX_PLAN_ACTIONS 32
 
+#ifndef PICK_LOCK
+#define PICK_LOCK ACT_PICK_LOCK
+#endif
+
+#ifndef DROP_LOCK
+#define DROP_LOCK ACT_DROP_LOCK
+#endif
+
+#ifndef PICK_RESOURCE
+#define PICK_RESOURCE ACT_PICK_RESOURCE
+#endif
+
+#ifndef DROP_RESOURCE
+#define DROP_RESOURCE ACT_DROP_RESOURCE
+#endif
+
+#ifndef RETURN_START
+#define RETURN_START ACT_RETURN_START
+#endif
+
 typedef struct {
     uint8_t type;
     uint8_t arg0;

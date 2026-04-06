@@ -30,6 +30,11 @@ REQUIRED_SNIPPETS = {
     ),
     "generated_plan_table.h": (
         "#define MAX_PLAN_ACTIONS 32",
+        "#define PICK_LOCK ACT_PICK_LOCK",
+        "#define DROP_LOCK ACT_DROP_LOCK",
+        "#define PICK_RESOURCE ACT_PICK_RESOURCE",
+        "#define DROP_RESOURCE ACT_DROP_RESOURCE",
+        "#define RETURN_START ACT_RETURN_START",
         "extern const plan_desc_t g_plan_table[576];",
     ),
     "generated_plan_table.c": ("const plan_desc_t g_plan_table[576] = {",),
