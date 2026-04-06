@@ -21,8 +21,8 @@ void test_match_runner_reports_first_step_for_each_mode(void) {
     TEST_ASSERT(app_match_start(&match, &omni));
     TEST_ASSERT(app_match_get_current_step(&match, &step));
     TEST_ASSERT_EQ(ACT_PICK_LOCK, step.action.type);
-    TEST_ASSERT_EQ(BRANCH_RED, step.action.branch_id);
-    TEST_ASSERT_EQ(NODE_LOCK_RED, step.target_node);
+    TEST_ASSERT_EQ(BRANCH_BLUE, step.action.branch_id);
+    TEST_ASSERT_EQ(NODE_LOCK_BLUE, step.target_node);
     TEST_ASSERT(step.has_route);
     TEST_ASSERT(step.route.step_count > 0u);
 

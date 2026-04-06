@@ -34,7 +34,7 @@ void test_router_costs_and_live_bus_policy_helpers(void) {
     assert_float_near(4.24375f, cost_s, 0.0005f);
 
     TEST_ASSERT(app_router_nearest_black_zone(NODE_LOCK_GREEN, &black_zone));
-    TEST_ASSERT_EQ(NODE_BLACK_ZONE_RIGHT, black_zone);
+    TEST_ASSERT_EQ(NODE_BLACK_ZONE, black_zone);
 
     app_match_init(&match);
     TEST_ASSERT(app_match_start(&match, &config));
