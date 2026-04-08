@@ -161,7 +161,8 @@ bool app_match_preview_next_resource_slot(const app_match_t *match, uint8_t *slo
     }
 
     preview_match = *match;
-    if (!app_match_apply_step_success(&preview_match) || preview_match.pending_pick_reveal.pending) {
+    if (!app_match_apply_step_success(&preview_match) ||
+        preview_match.pending_pick_reveal.pending) {
         return false;
     }
 
