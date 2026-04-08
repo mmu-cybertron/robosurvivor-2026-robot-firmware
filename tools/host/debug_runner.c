@@ -25,9 +25,17 @@ static void print_step(const app_match_t *match, const app_match_step_view_t *st
     char route_buffer[256] = {0};
     char state_buffer[256] = {0};
     char knowledge_buffer[256] = {0};
+    const char *next_slot_label = "<unknown>";
+    char next_slot_buffer[16] = {0};
+    uint8_t next_slot_index = 0u;
 
     (void)app_debug_format_action(&step_view->action, action_buffer, sizeof(action_buffer));
     (void)app_debug_format_state(&match->state, state_buffer, sizeof(state_buffer));
+    if (app_match_preview_next_resource_slot(match, &next_slot_index)) {
+        (void)snprintf(next_slot_buffer, sizeof(next_slot_buffer), "%u",
+                       (unsigned)next_slot_index);
+        next_slot_label = next_slot_buffer;
+    }
 
     printf("\nStep %u\n", (unsigned)match->state.plan_step_index);
     printf("Mode: %s  Layout: %u\n", app_debug_format_mode_name(match->config.plan_mode),
@@ -35,6 +43,7 @@ static void print_step(const app_match_t *match, const app_match_step_view_t *st
     printf("Action: %s\n", action_buffer);
     printf("Target: %s\n", app_debug_format_node_name(step_view->target_node));
     printf("Slot: %d\n", atoi(strrchr(app_debug_format_node_name(step_view->target_node), '_') + 1));
+    printf("Next Slot: %s\n", next_slot_label);
     if (step_view->has_route &&
         app_debug_format_route_steps(&step_view->route, route_buffer, sizeof(route_buffer))) {
         printf("Route: %s\n", route_buffer);

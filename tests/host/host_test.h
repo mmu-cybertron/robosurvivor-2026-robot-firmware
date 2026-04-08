@@ -43,6 +43,7 @@ void test_fallback_transitions(void);
 void test_match_state_applies_lock_and_resource_rules(void);
 void test_dual_mode_flow_progresses_after_success(void);
 void test_match_runner_reports_first_step_for_each_mode(void);
+void test_match_runner_previews_next_step_when_success_is_deterministic(void);
 void test_match_runner_advances_and_stops_on_failure(void);
 void test_match_runner_can_complete_full_plan_in_auto_loop(void);
 void test_bus_live_uses_observed_knowledge_and_reveal_flow(void);
