@@ -41,6 +41,42 @@ void test_match_runner_reports_first_step_for_each_mode(void) {
     TEST_ASSERT_EQ(NODE_LOCK_YELLOW, step.target_node);
 }
 
+void test_match_runner_previews_next_step_when_success_is_deterministic(void) {
+    app_match_t match = {0};
+    app_match_step_view_t current_step = {0};
+    app_match_step_view_t next_step = {0};
+    app_match_config_t omni = {.layout_id = 0u, .plan_mode = APP_PLAN_MODE_OMNISCIENT};
+    app_match_config_t bus_live = {.layout_id = 0u, .plan_mode = APP_PLAN_MODE_BUS_LIVE};
+    uint8_t next_slot_index = 255u;
+
+    app_match_init(&match);
+    TEST_ASSERT(app_match_start(&match, &omni));
+    TEST_ASSERT(app_match_get_current_step(&match, &current_step));
+    TEST_ASSERT(app_match_preview_next_step(&match, &next_step));
+    TEST_ASSERT(app_match_preview_next_resource_slot(&match, &next_slot_index));
+    TEST_ASSERT_EQ(ACT_PICK_LOCK, current_step.action.type);
+    TEST_ASSERT_EQ(BRANCH_BLUE, current_step.action.branch_id);
+    TEST_ASSERT_EQ(ACT_PICK_LOCK, next_step.action.type);
+    TEST_ASSERT(next_step.target_node != current_step.target_node);
+    TEST_ASSERT_EQ(0u, next_slot_index);
+
+    app_match_init(&match);
+    TEST_ASSERT(app_match_start(&match, &bus_live));
+    TEST_ASSERT(app_match_get_current_step(&match, &current_step));
+    TEST_ASSERT(app_match_preview_next_step(&match, &next_step));
+    TEST_ASSERT(app_match_preview_next_resource_slot(&match, &next_slot_index));
+    TEST_ASSERT_EQ(ACT_PICK_LOCK, next_step.action.type);
+    TEST_ASSERT_EQ(0u, next_slot_index);
+
+    while (app_match_get_current_step(&match, &current_step) &&
+           current_step.action.type != ACT_PICK_RESOURCE) {
+        TEST_ASSERT(app_match_apply_step_success(&match));
+    }
+    TEST_ASSERT_EQ(ACT_PICK_RESOURCE, current_step.action.type);
+    TEST_ASSERT(!app_match_preview_next_step(&match, &next_step));
+    TEST_ASSERT(!app_match_preview_next_resource_slot(&match, &next_slot_index));
+}
+
 void test_match_runner_advances_and_stops_on_failure(void) {
     app_match_t match = {0};
     app_match_step_view_t step = {0};

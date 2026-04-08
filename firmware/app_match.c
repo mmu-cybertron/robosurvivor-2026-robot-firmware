@@ -133,6 +133,54 @@ bool app_match_get_current_step(app_match_t *match, app_match_step_view_t *step_
     return fill_step_view(match, step_view);
 }
 
+bool app_match_preview_next_step(const app_match_t *match, app_match_step_view_t *step_view) {
+    app_match_t preview_match = {0};
+
+    if (match == NULL || step_view == NULL) {
+        return false;
+    }
+
+    preview_match = *match;
+    if (!app_match_apply_step_success(&preview_match)) {
+        return false;
+    }
+
+    if (preview_match.pending_pick_reveal.pending) {
+        return false;
+    }
+
+    return app_match_get_current_step(&preview_match, step_view);
+}
+
+bool app_match_preview_next_resource_slot(const app_match_t *match, uint8_t *slot_index) {
+    app_match_t preview_match = {0};
+    app_match_step_view_t step_view = {0};
+
+    if (match == NULL || slot_index == NULL) {
+        return false;
+    }
+
+    preview_match = *match;
+    if (!app_match_apply_step_success(&preview_match) ||
+        preview_match.pending_pick_reveal.pending) {
+        return false;
+    }
+
+    while (app_match_get_current_step(&preview_match, &step_view)) {
+        if (step_view.action.type == ACT_PICK_RESOURCE) {
+            *slot_index = step_view.action.slot_index;
+            return true;
+        }
+
+        if (!app_match_apply_step_success(&preview_match) ||
+            preview_match.pending_pick_reveal.pending) {
+            return false;
+        }
+    }
+
+    return false;
+}
+
 bool app_match_apply_step_success(app_match_t *match) {
     app_match_step_view_t step_view = {0};
 

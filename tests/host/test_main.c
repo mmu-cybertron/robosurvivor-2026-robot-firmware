@@ -11,6 +11,7 @@ int main(void) {
     test_match_state_applies_lock_and_resource_rules();
     test_dual_mode_flow_progresses_after_success();
     test_match_runner_reports_first_step_for_each_mode();
+    test_match_runner_previews_next_step_when_success_is_deterministic();
     test_match_runner_advances_and_stops_on_failure();
     test_match_runner_can_complete_full_plan_in_auto_loop();
     test_bus_live_uses_observed_knowledge_and_reveal_flow();

@@ -77,3 +77,4 @@ install_manifest.txt
 .DS_Store
 *.swp
 *.swo
+.omx/

@@ -59,6 +59,10 @@ bool app_match_complete(app_match_t *match);
 bool app_match_start(app_match_t *match, const app_match_config_t *config);
 /* Read the current action plus its resolved target node and route entry. */
 bool app_match_get_current_step(app_match_t *match, app_match_step_view_t *step_view);
+/* Preview the next step after a successful completion of the current one, if knowable now. */
+bool app_match_preview_next_step(const app_match_t *match, app_match_step_view_t *step_view);
+/* Find the next future resource slot reachable from the current state without hidden reveals. */
+bool app_match_preview_next_resource_slot(const app_match_t *match, uint8_t *slot_index);
 /* Advance logical state only after the current step is considered successful. */
 bool app_match_apply_step_success(app_match_t *match);
 bool app_match_has_pending_pick_reveal(const app_match_t *match);
