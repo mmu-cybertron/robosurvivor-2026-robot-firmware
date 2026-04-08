@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 #include "app_debug_cli.h"
 #include "app_debug_format.h"
@@ -33,6 +34,7 @@ static void print_step(const app_match_t *match, const app_match_step_view_t *st
            (unsigned)match->config.layout_id);
     printf("Action: %s\n", action_buffer);
     printf("Target: %s\n", app_debug_format_node_name(step_view->target_node));
+    printf("Slot: %d\n", atoi(strrchr(app_debug_format_node_name(step_view->target_node), '_') + 1));
     if (step_view->has_route &&
         app_debug_format_route_steps(&step_view->route, route_buffer, sizeof(route_buffer))) {
         printf("Route: %s\n", route_buffer);
