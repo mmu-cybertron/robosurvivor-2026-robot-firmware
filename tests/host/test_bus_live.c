@@ -71,6 +71,8 @@ void test_bus_live_uses_observed_knowledge_and_reveal_flow(void) {
     TEST_ASSERT_EQ(action_zero.type, action_one.type);
     TEST_ASSERT_EQ(action_zero.branch_id, action_one.branch_id);
     TEST_ASSERT_EQ(action_zero.slot_index, action_one.slot_index);
+    TEST_ASSERT_EQ(COLOR_ID_T_COUNT, action_zero.color_id);
+    TEST_ASSERT_EQ(COLOR_ID_T_COUNT, action_one.color_id);
 
     app_match_init(&match);
     TEST_ASSERT(app_match_start(&match, &config));

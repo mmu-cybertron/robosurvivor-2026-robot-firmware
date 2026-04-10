@@ -261,7 +261,7 @@ static bool choose_next_pick(const app_match_state_t *state,
                 action->type = ACT_PICK_RESOURCE;
                 action->branch_id = branch_id;
                 action->slot_index = slot_index;
-                action->color_id = 0u;
+                action->color_id = COLOR_ID_T_COUNT;
                 found = true;
             }
         }

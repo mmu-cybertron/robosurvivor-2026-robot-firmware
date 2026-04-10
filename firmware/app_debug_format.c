@@ -38,6 +38,13 @@ static const char *format_known_color_name(app_policy_known_color_t color) {
     return k_color_names[color];
 }
 
+const char *app_debug_format_branch_name(branch_id_t branch_id) {
+    if (branch_id >= BRANCH_ID_T_COUNT) {
+        return "UNKNOWN_BRANCH";
+    }
+    return k_branch_names[branch_id];
+}
+
 const char *app_debug_format_mode_name(app_plan_mode_t mode) {
     switch (mode) {
     case APP_PLAN_MODE_OMNISCIENT:
@@ -72,12 +79,14 @@ bool app_debug_format_action(const app_plan_action_t *action, char *buffer, size
 
     switch (action->type) {
     case ACT_PICK_LOCK:
-        return snprintf(buffer, buffer_size, "PICK_LOCK %s", k_branch_names[action->branch_id]) > 0;
+        return snprintf(buffer, buffer_size, "PICK_LOCK %s",
+                        app_debug_format_branch_name(action->branch_id)) > 0;
     case ACT_DROP_LOCK:
-        return snprintf(buffer, buffer_size, "DROP_LOCK %s", k_branch_names[action->branch_id]) > 0;
+        return snprintf(buffer, buffer_size, "DROP_LOCK %s",
+                        app_debug_format_branch_name(action->branch_id)) > 0;
     case ACT_PICK_RESOURCE:
-        return snprintf(buffer, buffer_size, "PICK_RESOURCE %s slot%u",
-                        k_branch_names[action->branch_id], (unsigned)(action->slot_index + 1u)) > 0;
+        return snprintf(buffer, buffer_size, "PICK_RESOURCE slot%u",
+                        (unsigned)(action->slot_index + 1u)) > 0;
     case ACT_DROP_RESOURCE:
         return snprintf(buffer, buffer_size, "DROP_RESOURCE %s", k_color_names[action->color_id]) >
                0;
@@ -88,6 +97,16 @@ bool app_debug_format_action(const app_plan_action_t *action, char *buffer, size
     default:
         return snprintf(buffer, buffer_size, "UNKNOWN_ACTION") > 0;
     }
+}
+
+bool app_debug_format_pick_color(const app_plan_action_t *action, char *buffer,
+                                 size_t buffer_size) {
+    if (action == NULL || buffer == NULL || buffer_size == 0u ||
+        action->type != ACT_PICK_RESOURCE || action->color_id >= COLOR_ID_T_COUNT) {
+        return false;
+    }
+
+    return snprintf(buffer, buffer_size, "%s", k_color_names[action->color_id]) > 0;
 }
 
 bool app_debug_format_route_steps(const route_entry_t *route, char *buffer, size_t buffer_size) {

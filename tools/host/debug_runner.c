@@ -22,6 +22,7 @@ static int prompt_line(const char *label, char *buffer, size_t buffer_size) {
 
 static void print_step(const app_match_t *match, const app_match_step_view_t *step_view) {
     char action_buffer[128] = {0};
+    char pick_color_buffer[64] = {0};
     char route_buffer[256] = {0};
     char state_buffer[256] = {0};
     char knowledge_buffer[256] = {0};
@@ -41,6 +42,10 @@ static void print_step(const app_match_t *match, const app_match_step_view_t *st
     printf("Mode: %s  Layout: %u\n", app_debug_format_mode_name(match->config.plan_mode),
            (unsigned)match->config.layout_id);
     printf("Action: %s\n", action_buffer);
+    if (app_debug_format_pick_color(&step_view->action, pick_color_buffer,
+                                    sizeof(pick_color_buffer))) {
+        printf("Pick Colour: %s\n", pick_color_buffer);
+    }
     printf("Target: %s\n", app_debug_format_node_name(step_view->target_node));
     printf("Slot: %d\n", atoi(strrchr(app_debug_format_node_name(step_view->target_node), '_') + 1));
     printf("Next Slot: %s\n", next_slot_label);

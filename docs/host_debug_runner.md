@@ -42,6 +42,14 @@ For `bus_live`, a successful `PICK_RESOURCE` also prints a reveal line and
 updates observed slot knowledge through the same match API that future sensor
 code should call.
 
+Recent pickup-output note:
+
+- known-layout modes may print a separate `Pick Colour: ...` line for
+  `PICK_RESOURCE` steps
+- `bus_live` intentionally does not print that line before reveal
+- summary and rationale:
+  [`docs/pick-colour-output-change.md`](/Users/yoyojun/Documents/GitHub/robosurvivor-2026-robot-firmware/docs/pick-colour-output-change.md)
+
 Example:
 
 ```text
