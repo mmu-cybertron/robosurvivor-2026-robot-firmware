@@ -99,8 +99,10 @@ bool app_debug_format_action(const app_plan_action_t *action, char *buffer, size
     }
 }
 
-bool app_debug_format_pick_color(const app_plan_action_t *action, char *buffer, size_t buffer_size) {
-    if (action == NULL || buffer == NULL || buffer_size == 0u || action->type != ACT_PICK_RESOURCE ||
+bool app_debug_format_pick_color(const app_plan_action_t *action, char *buffer,
+                                 size_t buffer_size) {
+    if (action == NULL || buffer == NULL || buffer_size == 0u ||
+        action->type != ACT_PICK_RESOURCE ||
         action->color_id >= COLOR_ID_T_COUNT) {
         return false;
     }
