@@ -36,7 +36,13 @@ void test_debug_cli_parsing_and_formatting(void) {
 
     TEST_ASSERT(app_match_state_init(&state, 0u));
     TEST_ASSERT(app_debug_format_action(&action, buffer, sizeof(buffer)));
-    TEST_ASSERT_STR_EQ("PICK_RESOURCE GREEN slot2", buffer);
+    TEST_ASSERT_STR_EQ("PICK_RESOURCE slot2", buffer);
+    TEST_ASSERT(app_plan_executor_get_action(APP_PLAN_MODE_OMNISCIENT, 1u, 13u, &action));
+    TEST_ASSERT_EQ(BRANCH_BLUE, action.branch_id);
+    TEST_ASSERT_EQ(COLOR_GREEN, action.color_id);
+    TEST_ASSERT_EQ(1u, action.slot_index);
+    TEST_ASSERT(app_debug_format_pick_color(&action, buffer, sizeof(buffer)));
+    TEST_ASSERT_STR_EQ("GREEN", buffer);
 
     TEST_ASSERT(app_debug_format_state(&state, buffer, sizeof(buffer)));
     TEST_ASSERT(strstr(buffer, "node=START") != NULL);
@@ -45,7 +51,7 @@ void test_debug_cli_parsing_and_formatting(void) {
     TEST_ASSERT(
         app_debug_format_trace_line(3u, &action, NODE_R_GREEN_2, &state, buffer, sizeof(buffer)));
     TEST_ASSERT(strstr(buffer, "[step 03]") != NULL);
-    TEST_ASSERT(strstr(buffer, "PICK_RESOURCE GREEN slot2") != NULL);
+    TEST_ASSERT(strstr(buffer, "PICK_RESOURCE slot2") != NULL);
     TEST_ASSERT(strstr(buffer, "-> R_GREEN_2 |") != NULL);
 
     TEST_ASSERT(app_debug_format_final_summary(&state, buffer, sizeof(buffer)));
