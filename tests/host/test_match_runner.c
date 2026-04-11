@@ -120,9 +120,8 @@ void test_match_runner_step_preview_segment_breakdowns_are_available(void) {
         buffer);
 
     TEST_ASSERT(app_match_preview_next_step(&match, &next_step));
-    TEST_ASSERT(
-        app_router_distance_segments_format(current_step.target_node, next_step.target_node,
-                                            next_buffer, sizeof(next_buffer)));
+    TEST_ASSERT(app_router_distance_segments_format(current_step.target_node, next_step.target_node,
+                                                    next_buffer, sizeof(next_buffer)));
     TEST_ASSERT_STR_EQ("LOCK_YELLOW -> ENTRY_YELLOW: 20 mm | "
                        "ENTRY_YELLOW -> J_YELLOW: 180 mm | "
                        "J_YELLOW -> J_BLUE: 200 mm | "
