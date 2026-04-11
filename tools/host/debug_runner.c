@@ -5,6 +5,7 @@
 #include "app_debug_cli.h"
 #include "app_debug_format.h"
 #include "app_match.h"
+#include "app_router.h"
 #include "generated_layouts.h"
 
 static int prompt_line(const char *label, char *buffer, size_t buffer_size) {
@@ -23,6 +24,8 @@ static int prompt_line(const char *label, char *buffer, size_t buffer_size) {
 static void print_step(const app_match_t *match, const app_match_step_view_t *step_view) {
     char action_buffer[128] = {0};
     char route_buffer[256] = {0};
+    char node_route_buffer[256] = {0};
+    char section_ids_buffer[256] = {0};
     char state_buffer[256] = {0};
     char knowledge_buffer[256] = {0};
     const char *next_slot_label = "<unknown>";
@@ -32,8 +35,7 @@ static void print_step(const app_match_t *match, const app_match_step_view_t *st
     (void)app_debug_format_action(&step_view->action, action_buffer, sizeof(action_buffer));
     (void)app_debug_format_state(&match->state, state_buffer, sizeof(state_buffer));
     if (app_match_preview_next_resource_slot(match, &next_slot_index)) {
-        (void)snprintf(next_slot_buffer, sizeof(next_slot_buffer), "%u",
-                       (unsigned)next_slot_index);
+        (void)snprintf(next_slot_buffer, sizeof(next_slot_buffer), "%u", (unsigned)next_slot_index);
         next_slot_label = next_slot_buffer;
     }
 
@@ -42,11 +44,20 @@ static void print_step(const app_match_t *match, const app_match_step_view_t *st
            (unsigned)match->config.layout_id);
     printf("Action: %s\n", action_buffer);
     printf("Target: %s\n", app_debug_format_node_name(step_view->target_node));
-    printf("Slot: %d\n", atoi(strrchr(app_debug_format_node_name(step_view->target_node), '_') + 1));
+    printf("Slot: %d\n",
+           atoi(strrchr(app_debug_format_node_name(step_view->target_node), '_') + 1));
     printf("Next Slot: %s\n", next_slot_label);
     if (step_view->has_route &&
         app_debug_format_route_steps(&step_view->route, route_buffer, sizeof(route_buffer))) {
         printf("Route: %s\n", route_buffer);
+        if (app_router_node_path_format(match->state.current_node, step_view->target_node,
+                                        node_route_buffer, sizeof(node_route_buffer))) {
+            printf("Node Route: %s\n", node_route_buffer);
+        }
+        if (app_router_section_ids_format(match->state.current_node, step_view->target_node,
+                                          section_ids_buffer, sizeof(section_ids_buffer))) {
+            printf("Sections Included: %s\n", section_ids_buffer);
+        }
     } else {
         printf("Route: <none>\n");
     }

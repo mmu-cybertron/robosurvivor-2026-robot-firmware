@@ -1,4 +1,5 @@
 #include "app_match.h"
+#include "app_router.h"
 #include "generated_layouts.h"
 #include "host_test.h"
 
@@ -75,6 +76,35 @@ void test_match_runner_previews_next_step_when_success_is_deterministic(void) {
     TEST_ASSERT_EQ(ACT_PICK_RESOURCE, current_step.action.type);
     TEST_ASSERT(!app_match_preview_next_step(&match, &next_step));
     TEST_ASSERT(!app_match_preview_next_resource_slot(&match, &next_slot_index));
+}
+
+void test_match_runner_node_route_is_available(void) {
+    app_match_t match = {0};
+    app_match_step_view_t current_step = {0};
+    char buffer[256] = {0};
+    app_match_config_t bus = {.layout_id = 0u, .plan_mode = APP_PLAN_MODE_BUS_ROUTE};
+
+    app_match_init(&match);
+    TEST_ASSERT(app_match_start(&match, &bus));
+    TEST_ASSERT(app_match_get_current_step(&match, &current_step));
+    TEST_ASSERT(app_router_node_path_format(match.state.current_node, current_step.target_node,
+                                            buffer, sizeof(buffer)));
+    TEST_ASSERT_STR_EQ("START -> C_START -> J_MAIN -> J_YELLOW -> ENTRY_YELLOW -> LOCK_YELLOW",
+                       buffer);
+}
+
+void test_match_runner_section_ids_are_available(void) {
+    app_match_t match = {0};
+    app_match_step_view_t current_step = {0};
+    char buffer[256] = {0};
+    app_match_config_t bus = {.layout_id = 0u, .plan_mode = APP_PLAN_MODE_BUS_ROUTE};
+
+    app_match_init(&match);
+    TEST_ASSERT(app_match_start(&match, &bus));
+    TEST_ASSERT(app_match_get_current_step(&match, &current_step));
+    TEST_ASSERT(app_router_section_ids_format(match.state.current_node, current_step.target_node,
+                                              buffer, sizeof(buffer)));
+    TEST_ASSERT_STR_EQ("0, 1, 2, 26, 32", buffer);
 }
 
 void test_match_runner_advances_and_stops_on_failure(void) {

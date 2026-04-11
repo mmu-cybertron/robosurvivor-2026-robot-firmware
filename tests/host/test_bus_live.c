@@ -20,6 +20,39 @@ static void inject_layout_truth_reveal(app_match_t *match) {
     TEST_ASSERT(app_match_apply_pick_reveal(match, branch_id, slot_index, color_id));
 }
 
+void test_router_node_path_matches_expected_path(void) {
+    char buffer[256] = {0};
+
+    TEST_ASSERT(app_router_node_path_format(NODE_START, NODE_LOCK_RED, buffer, sizeof(buffer)));
+    TEST_ASSERT_STR_EQ("START -> C_START -> J_MAIN -> ENTRY_RED -> LOCK_RED", buffer);
+}
+
+void test_router_section_ids_match_expected_path(void) {
+    char buffer[256] = {0};
+
+    TEST_ASSERT(app_router_section_ids_format(NODE_START, NODE_LOCK_RED, buffer, sizeof(buffer)));
+    TEST_ASSERT_STR_EQ("0, 1, 25, 29", buffer);
+}
+
+void test_router_direct_section_id_lookup_matches_edge_ids(void) {
+    uint16_t section_id = 999u;
+
+    TEST_ASSERT(
+        app_router_section_id_get(APP_ROUTER_NODE_START, APP_ROUTER_NODE_C_START, &section_id));
+    TEST_ASSERT_EQ(0u, section_id);
+
+    TEST_ASSERT(
+        app_router_section_id_get(APP_ROUTER_NODE_C_START, APP_ROUTER_NODE_START, &section_id));
+    TEST_ASSERT_EQ(0u, section_id);
+
+    TEST_ASSERT(
+        app_router_section_id_get(APP_ROUTER_NODE_J_MAIN, APP_ROUTER_NODE_ENTRY_RED, &section_id));
+    TEST_ASSERT_EQ(25u, section_id);
+
+    TEST_ASSERT(
+        !app_router_section_id_get(APP_ROUTER_NODE_START, APP_ROUTER_NODE_J_MAIN, &section_id));
+}
+
 void test_router_costs_and_live_bus_policy_helpers(void) {
     float cost_s = 0.0f;
     node_id_t black_zone = NODE_ID_T_COUNT;
