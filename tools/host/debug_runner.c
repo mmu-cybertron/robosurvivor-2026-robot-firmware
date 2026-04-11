@@ -5,7 +5,6 @@
 #include "app_debug_cli.h"
 #include "app_debug_format.h"
 #include "app_match.h"
-#include "app_router.h"
 #include "generated_layouts.h"
 
 static int prompt_line(const char *label, char *buffer, size_t buffer_size) {
@@ -26,20 +25,9 @@ static void print_step(const app_match_t *match, const app_match_step_view_t *st
     char route_buffer[256] = {0};
     char state_buffer[256] = {0};
     char knowledge_buffer[256] = {0};
-    app_match_step_view_t next_step = {0};
     const char *next_slot_label = "<unknown>";
-    const char *distance_label = "<unknown>";
-    const char *next_distance_label = "<unknown>";
-    const char *segments_label = "<unknown>";
-    const char *next_segments_label = "<unknown>";
     char next_slot_buffer[16] = {0};
-    char distance_buffer[32] = {0};
-    char next_distance_buffer[32] = {0};
-    char segments_buffer[768] = {0};
-    char next_segments_buffer[768] = {0};
     uint8_t next_slot_index = 0u;
-    uint16_t distance_mm = 0u;
-    uint16_t next_distance_mm = 0u;
 
     (void)app_debug_format_action(&step_view->action, action_buffer, sizeof(action_buffer));
     (void)app_debug_format_state(&match->state, state_buffer, sizeof(state_buffer));
@@ -54,32 +42,6 @@ static void print_step(const app_match_t *match, const app_match_step_view_t *st
            (unsigned)match->config.layout_id);
     printf("Action: %s\n", action_buffer);
     printf("Target: %s\n", app_debug_format_node_name(step_view->target_node));
-    if (step_view->has_route &&
-        app_router_distance_mm_get(match->state.current_node, step_view->target_node,
-                                   &distance_mm)) {
-        (void)snprintf(distance_buffer, sizeof(distance_buffer), "%u mm", (unsigned)distance_mm);
-        distance_label = distance_buffer;
-        if (app_router_distance_segments_format(match->state.current_node, step_view->target_node,
-                                                segments_buffer, sizeof(segments_buffer))) {
-            segments_label = segments_buffer;
-        }
-    }
-    if (app_match_preview_next_step(match, &next_step) &&
-        app_router_distance_mm_get(step_view->target_node, next_step.target_node,
-                                   &next_distance_mm)) {
-        (void)snprintf(next_distance_buffer, sizeof(next_distance_buffer), "%u mm",
-                       (unsigned)next_distance_mm);
-        next_distance_label = next_distance_buffer;
-        if (app_router_distance_segments_format(step_view->target_node, next_step.target_node,
-                                                next_segments_buffer,
-                                                sizeof(next_segments_buffer))) {
-            next_segments_label = next_segments_buffer;
-        }
-    }
-    printf("Distance: %s\n", distance_label);
-    printf("Segments: %s\n", segments_label);
-    printf("Next Distance: %s\n", next_distance_label);
-    printf("Next Segments: %s\n", next_segments_label);
     printf("Slot: %d\n", atoi(strrchr(app_debug_format_node_name(step_view->target_node), '_') + 1));
     printf("Next Slot: %s\n", next_slot_label);
     if (step_view->has_route &&
