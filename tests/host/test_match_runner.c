@@ -112,21 +112,24 @@ void test_match_runner_step_preview_segment_breakdowns_are_available(void) {
     app_match_init(&match);
     TEST_ASSERT(app_match_start(&match, &bus));
     TEST_ASSERT(app_match_get_current_step(&match, &current_step));
-    TEST_ASSERT(app_router_distance_segments_format(match.state.current_node, current_step.target_node,
-                                                    buffer, sizeof(buffer)));
+    TEST_ASSERT(app_router_distance_segments_format(match.state.current_node,
+                                                    current_step.target_node, buffer,
+                                                    sizeof(buffer)));
     TEST_ASSERT_STR_EQ(
         "START -> C_START: 300 mm | C_START -> J_MAIN: 250 mm | J_MAIN -> J_YELLOW: 200 mm | "
         "J_YELLOW -> ENTRY_YELLOW: 180 mm | ENTRY_YELLOW -> LOCK_YELLOW: 20 mm",
         buffer);
 
     TEST_ASSERT(app_match_preview_next_step(&match, &next_step));
-    TEST_ASSERT(app_router_distance_segments_format(current_step.target_node, next_step.target_node,
-                                                    next_buffer, sizeof(next_buffer)));
-    TEST_ASSERT_STR_EQ(
-        "LOCK_YELLOW -> ENTRY_YELLOW: 20 mm | ENTRY_YELLOW -> J_YELLOW: 180 mm | "
-        "J_YELLOW -> J_BLUE: 200 mm | J_BLUE -> ENTRY_BLUE: 180 mm | "
-        "ENTRY_BLUE -> LOCK_BLUE: 20 mm",
-        next_buffer);
+    TEST_ASSERT(app_router_distance_segments_format(current_step.target_node,
+                                                    next_step.target_node, next_buffer,
+                                                    sizeof(next_buffer)));
+    TEST_ASSERT_STR_EQ("LOCK_YELLOW -> ENTRY_YELLOW: 20 mm | "
+                       "ENTRY_YELLOW -> J_YELLOW: 180 mm | "
+                       "J_YELLOW -> J_BLUE: 200 mm | "
+                       "J_BLUE -> ENTRY_BLUE: 180 mm | "
+                       "ENTRY_BLUE -> LOCK_BLUE: 20 mm",
+                       next_buffer);
 }
 
 void test_match_runner_advances_and_stops_on_failure(void) {

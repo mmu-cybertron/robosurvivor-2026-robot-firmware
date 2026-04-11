@@ -484,8 +484,7 @@ bool app_router_distance_segments_format(node_id_t from_node, node_id_t to_node,
         const app_router_node_id_t segment_to = reverse_nodes[i - 1u];
         const app_router_edge_t *edge = &k_edges[prev_edge_indices[segment_to]];
         const int written = snprintf(buffer + used, buffer_size - used, "%s%s -> %s: %u mm",
-                                     used == 0u ? "" : " | ",
-                                     k_router_node_names[segment_from],
+                                     used == 0u ? "" : " | ", k_router_node_names[segment_from],
                                      k_router_node_names[segment_to],
                                      (unsigned)edge->distance_mm);
 
