@@ -21,7 +21,7 @@ static void decode_action(const plan_action_t *raw_action, app_plan_action_t *ac
     /* Generated tables use compact args; the app layer wants explicit decoded fields. */
     action->type = (action_type_t)raw_action->type;
     action->branch_id = 0u;
-    action->color_id = COLOR_ID_T_COUNT;
+    action->color_id = 0u;
     action->slot_index = 0u;
 
     switch (action->type) {
@@ -56,9 +56,6 @@ bool app_plan_executor_get_action(app_plan_mode_t mode, uint16_t layout_id, uint
     }
 
     decode_action(&plan->actions[step_index], action);
-    if (action->type == ACT_PICK_RESOURCE) {
-        action->color_id = g_layouts[layout_id].slots[action->branch_id][action->slot_index];
-    }
     return true;
 }
 
