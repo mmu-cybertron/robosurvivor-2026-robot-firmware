@@ -20,6 +20,30 @@ static void inject_layout_truth_reveal(app_match_t *match) {
     TEST_ASSERT(app_match_apply_pick_reveal(match, branch_id, slot_index, color_id));
 }
 
+void test_router_raw_distances_match_expected_paths(void) {
+    uint16_t distance_mm = 0u;
+
+    TEST_ASSERT(app_router_distance_mm_get(NODE_START, NODE_LOCK_RED, &distance_mm));
+    TEST_ASSERT_EQ(750u, distance_mm);
+
+    TEST_ASSERT(app_router_distance_mm_get(NODE_LOCK_RED, NODE_R_RED_1, &distance_mm));
+    TEST_ASSERT_EQ(70u, distance_mm);
+
+    TEST_ASSERT(app_router_distance_mm_get(NODE_BLACK_ZONE, NODE_BLACK_ZONE_RIGHT, &distance_mm));
+    TEST_ASSERT_EQ(550u, distance_mm);
+}
+
+void test_router_distance_segment_format_matches_expected_path(void) {
+    char buffer[256] = {0};
+
+    TEST_ASSERT(
+        app_router_distance_segments_format(NODE_START, NODE_LOCK_RED, buffer, sizeof(buffer)));
+    TEST_ASSERT_STR_EQ(
+        "START -> C_START: 300 mm | C_START -> J_MAIN: 250 mm | J_MAIN -> ENTRY_RED: 180 mm | "
+        "ENTRY_RED -> LOCK_RED: 20 mm",
+        buffer);
+}
+
 void test_router_costs_and_live_bus_policy_helpers(void) {
     float cost_s = 0.0f;
     node_id_t black_zone = NODE_ID_T_COUNT;

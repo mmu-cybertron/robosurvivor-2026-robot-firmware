@@ -1,6 +1,8 @@
 #include <float.h>
+#include <stdio.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #include "app_router.h"
 
@@ -89,6 +91,49 @@ static const float k_turn_penalty_s[] = {
 };
 
 static const float k_junction_decision_s = 0.2f;
+
+static const char *k_router_node_names[ROUTER_NODE_COUNT] = {
+    "START",
+    "C_START",
+    "J_MAIN",
+    "LOOP_BL",
+    "LOOP_BR",
+    "LOOP_TL",
+    "LOOP_TR",
+    "TOP_LEFT_CORNER",
+    "BOTTOM_LEFT_CORNER",
+    "TOP_RIGHT_CORNER",
+    "BOTTOM_RIGHT_CORNER",
+    "BLACK_ZONE_RIGHT",
+    "BLACK_ZONE",
+    "LOOP_LEFT_Y",
+    "J_MID_LEFT",
+    "LOOP_RIGHT_B",
+    "LOOP_RIGHT_G",
+    "ZONE_YELLOW",
+    "ZONE_RED",
+    "ZONE_BLUE",
+    "ZONE_GREEN",
+    "ENTRY_RED",
+    "LOCK_RED",
+    "R_RED_1",
+    "R_RED_2",
+    "J_YELLOW",
+    "ENTRY_YELLOW",
+    "LOCK_YELLOW",
+    "R_YELLOW_1",
+    "R_YELLOW_2",
+    "J_BLUE",
+    "ENTRY_BLUE",
+    "LOCK_BLUE",
+    "R_BLUE_1",
+    "R_BLUE_2",
+    "J_GREEN",
+    "ENTRY_GREEN",
+    "LOCK_GREEN",
+    "R_GREEN_1",
+    "R_GREEN_2",
+};
 
 static const app_router_public_node_map_t k_public_nodes[] = {
     {NODE_START, ROUTER_NODE_START},
@@ -248,6 +293,209 @@ static bool dijkstra_cost(app_router_node_id_t source, app_router_node_id_t targ
     }
 
     return false;
+}
+
+static bool dijkstra_distance_mm(app_router_node_id_t source, app_router_node_id_t target,
+                                 uint16_t *distance_mm) {
+    uint32_t dist[ROUTER_NODE_COUNT];
+    bool visited[ROUTER_NODE_COUNT] = {false};
+    size_t i = 0u;
+
+    if (distance_mm == NULL) {
+        return false;
+    }
+
+    for (i = 0u; i < ROUTER_NODE_COUNT; ++i) {
+        dist[i] = UINT32_MAX;
+    }
+    dist[source] = 0u;
+
+    while (true) {
+        app_router_node_id_t best_node = ROUTER_NODE_COUNT;
+        uint32_t best_dist = UINT32_MAX;
+        size_t edge_index = 0u;
+
+        for (i = 0u; i < ROUTER_NODE_COUNT; ++i) {
+            if (!visited[i] && dist[i] < best_dist) {
+                best_dist = dist[i];
+                best_node = (app_router_node_id_t)i;
+            }
+        }
+
+        if (best_node == ROUTER_NODE_COUNT) {
+            break;
+        }
+        if (best_node == target) {
+            *distance_mm = (uint16_t)dist[target];
+            return true;
+        }
+
+        visited[best_node] = true;
+
+        for (edge_index = 0u; edge_index < (sizeof(k_edges) / sizeof(k_edges[0])); ++edge_index) {
+            const app_router_edge_t *edge = &k_edges[edge_index];
+            app_router_node_id_t neighbor = ROUTER_NODE_COUNT;
+
+            if (edge->from == best_node) {
+                neighbor = edge->to;
+            } else if (edge->bidirectional != 0u && edge->to == best_node) {
+                neighbor = edge->from;
+            } else {
+                continue;
+            }
+
+            if (!visited[neighbor] && dist[best_node] != UINT32_MAX &&
+                dist[best_node] + edge->distance_mm < dist[neighbor]) {
+                dist[neighbor] = dist[best_node] + edge->distance_mm;
+            }
+        }
+    }
+
+    return false;
+}
+
+static bool dijkstra_distance_trace(app_router_node_id_t source, app_router_node_id_t target,
+                                    uint16_t *distance_mm, app_router_node_id_t *prev_nodes,
+                                    int16_t *prev_edge_indices) {
+    uint32_t dist[ROUTER_NODE_COUNT];
+    bool visited[ROUTER_NODE_COUNT] = {false};
+    size_t i = 0u;
+
+    if (distance_mm == NULL || prev_nodes == NULL || prev_edge_indices == NULL) {
+        return false;
+    }
+
+    for (i = 0u; i < ROUTER_NODE_COUNT; ++i) {
+        dist[i] = UINT32_MAX;
+        prev_nodes[i] = ROUTER_NODE_COUNT;
+        prev_edge_indices[i] = -1;
+    }
+    dist[source] = 0u;
+
+    while (true) {
+        app_router_node_id_t best_node = ROUTER_NODE_COUNT;
+        uint32_t best_dist = UINT32_MAX;
+        size_t edge_index = 0u;
+
+        for (i = 0u; i < ROUTER_NODE_COUNT; ++i) {
+            if (!visited[i] && dist[i] < best_dist) {
+                best_dist = dist[i];
+                best_node = (app_router_node_id_t)i;
+            }
+        }
+
+        if (best_node == ROUTER_NODE_COUNT) {
+            break;
+        }
+        if (best_node == target) {
+            *distance_mm = (uint16_t)dist[target];
+            return true;
+        }
+
+        visited[best_node] = true;
+
+        for (edge_index = 0u; edge_index < (sizeof(k_edges) / sizeof(k_edges[0])); ++edge_index) {
+            const app_router_edge_t *edge = &k_edges[edge_index];
+            app_router_node_id_t neighbor = ROUTER_NODE_COUNT;
+
+            if (edge->from == best_node) {
+                neighbor = edge->to;
+            } else if (edge->bidirectional != 0u && edge->to == best_node) {
+                neighbor = edge->from;
+            } else {
+                continue;
+            }
+
+            if (!visited[neighbor] && dist[best_node] != UINT32_MAX &&
+                dist[best_node] + edge->distance_mm < dist[neighbor]) {
+                dist[neighbor] = dist[best_node] + edge->distance_mm;
+                prev_nodes[neighbor] = best_node;
+                prev_edge_indices[neighbor] = (int16_t)edge_index;
+            }
+        }
+    }
+
+    return false;
+}
+
+bool app_router_distance_mm_get(node_id_t from_node, node_id_t to_node, uint16_t *distance_mm) {
+    app_router_node_id_t from_router = ROUTER_NODE_COUNT;
+    app_router_node_id_t to_router = ROUTER_NODE_COUNT;
+
+    if (distance_mm == NULL) {
+        return false;
+    }
+    if (from_node == to_node) {
+        *distance_mm = 0u;
+        return true;
+    }
+    if (!public_to_router(from_node, &from_router) || !public_to_router(to_node, &to_router)) {
+        return false;
+    }
+
+    return dijkstra_distance_mm(from_router, to_router, distance_mm);
+}
+
+bool app_router_distance_segments_format(node_id_t from_node, node_id_t to_node, char *buffer,
+                                         size_t buffer_size) {
+    app_router_node_id_t from_router = ROUTER_NODE_COUNT;
+    app_router_node_id_t to_router = ROUTER_NODE_COUNT;
+    app_router_node_id_t prev_nodes[ROUTER_NODE_COUNT];
+    int16_t prev_edge_indices[ROUTER_NODE_COUNT];
+    app_router_node_id_t reverse_nodes[ROUTER_NODE_COUNT];
+    uint16_t distance_mm = 0u;
+    size_t reverse_node_count = 0u;
+    size_t used = 0u;
+    app_router_node_id_t node = ROUTER_NODE_COUNT;
+
+    if (buffer == NULL || buffer_size == 0u) {
+        return false;
+    }
+    if (!public_to_router(from_node, &from_router) || !public_to_router(to_node, &to_router)) {
+        return false;
+    }
+
+    buffer[0] = '\0';
+    if (from_router == to_router) {
+        return snprintf(buffer, buffer_size, "%s (0 mm)", k_router_node_names[from_router]) > 0;
+    }
+    if (!dijkstra_distance_trace(from_router, to_router, &distance_mm, prev_nodes,
+                                 prev_edge_indices)) {
+        return false;
+    }
+
+    node = to_router;
+    while (true) {
+        if (reverse_node_count >= ROUTER_NODE_COUNT) {
+            return false;
+        }
+        reverse_nodes[reverse_node_count++] = node;
+        if (node == from_router) {
+            break;
+        }
+        if (prev_edge_indices[node] < 0 || prev_nodes[node] == ROUTER_NODE_COUNT) {
+            return false;
+        }
+        node = prev_nodes[node];
+    }
+
+    for (size_t i = reverse_node_count; i-- > 1u;) {
+        const app_router_node_id_t segment_from = reverse_nodes[i];
+        const app_router_node_id_t segment_to = reverse_nodes[i - 1u];
+        const app_router_edge_t *edge = &k_edges[prev_edge_indices[segment_to]];
+        const int written = snprintf(buffer + used, buffer_size - used, "%s%s -> %s: %u mm",
+                                     used == 0u ? "" : " | ",
+                                     k_router_node_names[segment_from],
+                                     k_router_node_names[segment_to],
+                                     (unsigned)edge->distance_mm);
+
+        if (written < 0 || (size_t)written >= buffer_size - used) {
+            return false;
+        }
+        used += (size_t)written;
+    }
+
+    return true;
 }
 
 bool app_router_cost_get(node_id_t from_node, node_id_t to_node, float *cost_s) {
