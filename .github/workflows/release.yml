@@ -57,7 +57,7 @@ jobs:
         run: cmake --build --preset firmware-release
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.tag.outputs.tag_name }}
           generate_release_notes: true
